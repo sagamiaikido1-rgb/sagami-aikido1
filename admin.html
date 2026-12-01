@@ -1638,7 +1638,8 @@
   // 自動処理(aikido-chigasaki-monitor の samukawa_flow.py)が plan/samukawa_flow_YYYY-MM.json に今の申込と件数を置く。
   // 代表は土曜ごとに ○× を付けて確定するだけ。団体名は（ ）で添える（lottery_settings/samukawa_names）。
   // 確定 → lottery_requests/samukawa_{年月} の days = {日付: {ok, ids}} → 30分以内に足りない分を申し込む。
-  // 期間中は毎日23:30、14日は23:00・23:30・23:45 に、他団体の数だけ予備から自動で足す（×の日には足さない）。
+  // 確定のあと、期間中は毎日23:30、14日は23:00・23:30・23:45 に、他団体の数だけ予備から自動で足す（×の日には足さない）。
+  // 確定がない月は、自動では申し込まない（2026-12-02 決定）。案は前の月の25日に作られる。
   let aplWhere='c', skw=null;
   window.aplPlace=function(w){
     aplWhere=w;
@@ -1667,7 +1668,7 @@
     try{const x=await getDoc(doc(db,'lottery_requests','samukawa_'+ym));if(x.exists())saved=x.data();}catch(e){}
     try{const x=await getDoc(doc(db,'lottery_settings','samukawa_names'));if(x.exists())names=x.data().names||{};}catch(e){}
     if(!st||st.version!==1){
-      document.getElementById('skwHead').innerHTML='<p class="sp-note">この月の寒川の申込状況はまだありません。申込期間（2か月前の1〜14日）に自動で作られます。</p>';
+      document.getElementById('skwHead').innerHTML='<p class="sp-note">この月の寒川の申込案はまだありません。申込期間の前の月の25日に自動で作られます。</p>';
       skw=null;return;
     }
     const dec={};
@@ -1677,7 +1678,7 @@
   };
 
   function skwIds(d){
-    const st=skw.st,set=new Set([...(st.current[d]||[]),...((st.current[d]||[]).length?[]:(st.plan[d]||[])),...((st.add&&st.add[d])||[])]);
+    const st=skw.st,set=new Set([...(st.plan[d]||[]),...(st.current[d]||[]),...((st.add&&st.add[d])||[])]);
     return [...set].map(Number);
   }
 
@@ -1696,8 +1697,8 @@
       const ok=skw.dec[d],cur=st.current[d]||[],oth=(st.others||{})[d]||0,add=(st.add&&st.add[d])||[];
       const ours=cur.length,pct=ours+oth?Math.round(ours/(ours+oth)*100):100;
       const line1=ours?`連盟${ours}・他団体${oth} → 見込み${pct}%`:(oth?`まだ申し込んでいません・他団体${oth}`:'まだ申し込んでいません');
-      const plan=ours?cur:(st.plan[d]||[]);
-      const ids=(ours?'申込済み ':'予定 ')+(plan.length?plan.map(skwWho).join('・'):'なし')
+      const plan=[...new Set([...(st.plan[d]||[]),...cur])];
+      const ids=(plan.length?plan.map(i=>skwWho(i)+(cur.includes(i)?'（済）':'')).join('・'):'なし')
         +(add.length?`<br>足す予定（${add.map(skwWho).join('・')}）`:'');
       h+=`<div class="sp-day ${add.length?'low':''} ${ok?'':'no'}">
         <div class="sp-top"><div class="sp-name">${skwDay(d)}</div></div>
@@ -1709,7 +1710,7 @@
     document.getElementById('skwDays').innerHTML=h;
     document.getElementById('skwGoCard').style.display='block';
     const btn=document.getElementById('skwGo'),dis=skwLocked();btn.disabled=dis;btn.style.opacity=dis?.5:1;
-    document.getElementById('skwGoNote').textContent=dis?'':'○の土曜は、予定の団体で申し込みます（足りない分を30分ほどで）。×の土曜には予備を足しません（入っている申込は取り消しません）。';
+    document.getElementById('skwGoNote').textContent=dis?'':'○の土曜は、予定の団体で申し込みます（確定から30分ほど。1日5時より前に確定したときは1日5時すぎ）。確定するまでは申し込みません。×の土曜には予備を足しません（入っている申込は取り消しません）。';
     document.getElementById('skwStatus').innerHTML=skwStatusText(skw.doc);
   }
   function skwStatusText(d){
