@@ -403,7 +403,7 @@
     <div id="tab-apply" class="tab-content">
       <div class="section-card sp-card">
         <h3 id="aplTitle">🗳 抽選申込（茅ヶ崎・総合体育館）</h3>
-        <div class="sp-room skw-place" style="margin-bottom:10px"><button id="aplPlaceC" class="on" onclick="aplPlace('c')">茅ヶ崎</button><button id="aplPlaceS" onclick="aplPlace('s')">寒川</button></div>
+        <div class="sp-room skw-place" style="margin-bottom:10px"><button id="aplPlaceC" class="on" onclick="aplPlace('c')">茅ヶ崎</button><button id="aplPlaceS" onclick="aplPlace('s')">寒川</button><button id="aplPlaceH" onclick="aplPlace('h')">平塚</button></div>
         <div class="apl-bar">
           <div class="month-select" style="margin:0"><label style="font-size:13px;color:var(--text2)">対象年月</label><input type="month" id="aplMonth"></div>
           <button class="btn-secondary" onclick="aplLoadAny()">📥 読み込む</button>
@@ -417,6 +417,16 @@
         <div id="aplStatus"></div>
       </div>
       <!-- 寒川（2026-12 追加）。茅ヶ崎の部分とは別に表示する -->
+      <!-- 平塚（2026-12 追加）。茅ヶ崎・寒川の部分とは別に表示する -->
+      <div id="htkWrap" style="display:none">
+        <div class="section-card sp-card"><div id="htkHead"></div></div>
+        <div id="htkDays"></div>
+        <div class="section-card sp-card" id="htkGoCard" style="display:none">
+          <button class="btn-primary sp-go" id="htkGo" onclick="htkSubmit()">確定する</button>
+          <p class="sp-note" id="htkGoNote"></p>
+          <div id="htkStatus"></div>
+        </div>
+      </div>
       <div id="skwWrap" style="display:none">
         <div class="section-card sp-card"><div id="skwHead"></div></div>
         <div id="skwDays"></div>
@@ -1520,6 +1530,7 @@
     const inp=document.getElementById('aplMonth');
     if(!inp.value){const now=aplJstNow();const t=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+(now.getUTCDate()>15?3:2),1));inp.value=t.toISOString().slice(0,7);}
     if(aplWhere==='s'){if(!skw||skw.ym!==inp.value)skwLoad();return;}
+    if(aplWhere==='h'){if(!htk||htk.ym!==inp.value)htkLoad();return;}
     if(!apl||apl.ym!==inp.value)loadApply();
   };
 
@@ -1645,16 +1656,19 @@
     aplWhere=w;
     document.getElementById('aplPlaceC').className=w==='c'?'on':'';
     document.getElementById('aplPlaceS').className=w==='s'?'on':'';
-    document.getElementById('aplTitle').textContent=w==='c'?'🗳 抽選申込（茅ヶ崎・総合体育館）':'🗳 抽選申込（寒川・総合体育館 武道場畳）';
+    document.getElementById('aplPlaceH').className=w==='h'?'on':'';
+    document.getElementById('aplTitle').textContent={c:'🗳 抽選申込（茅ヶ崎・総合体育館）',s:'🗳 抽選申込（寒川・総合体育館 武道場畳）',h:'🗳 抽選申込（平塚・総合体育館 第1武道場）'}[w];
     ['aplHead','aplDays'].forEach(id=>document.getElementById(id).style.display=w==='c'?'':'none');
-    if(w==='s')document.getElementById('aplGoCard').style.display='none';
+    if(w!=='c')document.getElementById('aplGoCard').style.display='none';
     document.getElementById('skwWrap').style.display=w==='s'?'':'none';
+    document.getElementById('htkWrap').style.display=w==='h'?'':'none';
     const inp=document.getElementById('aplMonth'),now=aplJstNow();
-    const t=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+(now.getUTCDate()>(w==='s'?14:15)?3:2),1));
+    // 平塚の申込期間は2か月前の1日〜末日なので、いつ開いても2か月先
+    const t=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+(w==='h'?2:(now.getUTCDate()>(w==='s'?14:15)?3:2)),1));
     inp.value=t.toISOString().slice(0,7);
     aplLoadAny();
   };
-  window.aplLoadAny=function(){return aplWhere==='s'?skwLoad():loadApply();};
+  window.aplLoadAny=function(){return aplWhere==='s'?skwLoad():aplWhere==='h'?htkLoad():loadApply();};
   function skwDay(d){const x=new Date(d+'T00:00:00');return `${x.getMonth()+1}/${x.getDate()}（土）昼`;}
   function skwLocked(){const now=aplJstNow(),[y,m]=skw.ym.split('-').map(Number);return now>=new Date(Date.UTC(y,m-3,14,22,45));}
   function skwWho(i){const n=skw.names[String(i)];return n?escH(n):'ID'+i;}
@@ -1754,6 +1768,110 @@
       },{mergeFields:['ym','place','stage','days','status','revision','approved_by','approved_at']});
       showToast('✅ 受け付けました。30分ほどで申し込みます');
       await skwLoad();
+    }catch(e){console.error(e);showToast('⚠ 保存できませんでした：'+(e.code||e.message));}
+    btn.textContent='確定する';
+  };
+
+  // ── 抽選申込（平塚・総合体育館 第1武道場・日曜）2026-12-02 追加 ──
+  // 自動処理(hiratsuka_flow.py)が plan/hiratsuka_flow_YYYY-MM.json に、日曜ごとの時間・予定・今の申込・他団体の数を置く。
+  // 申込は「ID番号@面」(half=1/2面、full=全面)。相模合気道連盟は全面。同じ枠に同じ団体2件まで。
+  // 確定 → lottery_requests/hiratsuka_{年月} の days = {日付: {ok, items}} → 1時間以内に足りない分を申し込む（6〜23時）。
+  // 期間中は毎日読み直し、他団体が入れば「足す予定」を出してメールで知らせる。最後に使える日の21:30・22:30は自動で足す。
+  let htk=null;
+  const htkSlot={'15:00':'昼（15〜17時）','17:00':'夕（17〜19時）','19:00':'夜（19〜21時）'};
+  function htkDay(d){const x=new Date(d+'T00:00:00');return `${x.getMonth()+1}/${x.getDate()}（日）`;}
+  function htkWho(k){const [i,f]=k.split('@'),n=htk.names[i];return (n?escH(n):'ID'+i)+(f==='full'?'（全面）':'');}
+  function htkLocked(){if(!htk||!htk.st.last_day)return false;return aplJstNow()>=new Date(htk.st.last_day+'T21:00:00Z');}   // aplJstNow は日本時間の時刻を UTC の欄に入れた日付
+  function htkCount(a){const c={};(a||[]).forEach(k=>c[k]=(c[k]||0)+1);return c;}
+  function htkItems(d){
+    // 予定と今の申込の、キーごとの多いほう ＋ 足す予定
+    const st=htk.st,p=htkCount(st.plan[d]),c=htkCount(st.current[d]),out=[];
+    new Set([...Object.keys(p),...Object.keys(c)]).forEach(k=>{for(let n=0;n<Math.max(p[k]||0,c[k]||0);n++)out.push(k);});
+    return out.concat((st.add&&st.add[d])||[]);
+  }
+
+  window.htkLoad=async function(){
+    const ym=document.getElementById('aplMonth').value;if(!ym)return;
+    document.getElementById('htkHead').innerHTML='<p class="sp-note">読み込み中...</p>';
+    document.getElementById('htkDays').innerHTML='';document.getElementById('htkGoCard').style.display='none';
+    const st=await repoJson(`plan/hiratsuka_flow_${ym}.json`);
+    let saved=null,names={};
+    try{const x=await getDoc(doc(db,'lottery_requests','hiratsuka_'+ym));if(x.exists())saved=x.data();}catch(e){}
+    try{const x=await getDoc(doc(db,'lottery_settings','hiratsuka_names'));if(x.exists())names=x.data().names||{};}catch(e){}
+    if(!st||st.version!==1){
+      document.getElementById('htkHead').innerHTML='<p class="sp-note">この月の平塚の申込案はまだありません。申込期間の前の月の25日に自動で作られます。</p>';
+      htk=null;return;
+    }
+    const dec={};
+    st.days.forEach(d=>{const v=saved&&saved.days&&saved.days[d];dec[d]=st.slot[d]?(v?v.ok!==false:true):false;});
+    htk={ym,st,doc:saved,names,dec};
+    htkRender();
+  };
+
+  function htkRender(){
+    const st=htk.st,[y,m]=htk.ym.split('-').map(Number);
+    const nNow=Object.values(st.current).reduce((a,v)=>a+v.length,0);
+    const nRest=Object.values(st.rest||{}).reduce((a,v)=>a+v,0);
+    document.getElementById('htkHead').innerHTML=
+      `<div class="sp-title">${m}月分 平塚 抽選申込</div>`
+      +`<div class="sp-sub">最後に申し込める日 ${escH(htkDay(st.last_day).replace('（日）',''))}（予約サイトは6〜23時。第4月曜・年末年始は使えません）・申込済み${nNow}件・残り${nRest}件（1団体 月5件まで）</div>`
+      +`<div class="sp-sub">件数は ${escH(st.at)} 時点です。相模合気道連盟は全面、ほかの団体は1/2面で申し込みます。</div>`
+      +(htkLocked()?'<div class="sp-warn">最後の日の21時を過ぎたため、ここからは自動で足しています。確定はできません。</div>':'');
+    let h='';
+    st.days.forEach(d=>{
+      const s=st.slot[d];
+      if(!s){h+=`<div class="sp-day no"><div class="sp-top"><div class="sp-name">${htkDay(d)}</div></div><div class="sp-line">施設が使えない日です（×・休館）</div></div>`;return;}
+      const ok=htk.dec[d],cur=st.current[d]||[],oth=(st.others||{})[d]||0,add=(st.add&&st.add[d])||[];
+      const items=htkItems(d).slice(0,htkItems(d).length-add.length),cc=htkCount(cur),seen={};
+      const line1=(cur.length?`連盟側${cur.length}・他団体${oth}`:(oth?`まだ申し込んでいません・他団体${oth}`:'まだ申し込んでいません'))+`　${htkSlot[s]}`;
+      const ids=(items.length?items.map(k=>{seen[k]=(seen[k]||0)+1;return htkWho(k)+(seen[k]<=(cc[k]||0)?'（済）':'');}).join('・'):'なし')
+        +(add.length?`<br>足す予定（${add.map(htkWho).join('・')}）`:'');
+      h+=`<div class="sp-day ${add.length?'low':''} ${ok?'':'no'}">
+        <div class="sp-top"><div class="sp-name">${htkDay(d)}</div></div>
+        <div class="sp-line">${line1}</div>
+        <div class="sp-bottom"><div class="sp-ids">${ids}</div>
+          <div class="sp-ox"><button class="${ok?'on-o':''}" onclick="htkOx('${d}',true)">○</button><button class="${ok?'':'on-x'}" onclick="htkOx('${d}',false)">×</button></div></div>
+      </div>`;
+    });
+    document.getElementById('htkDays').innerHTML=h;
+    document.getElementById('htkGoCard').style.display='block';
+    const btn=document.getElementById('htkGo'),sd=htk.doc,busy=sd&&(sd.status==='承認済み'||sd.status==='登録中');
+    const done=sd&&sd.days&&!busy,changed=htkChanged(),dis=htkLocked()||busy||(done&&!changed);
+    btn.disabled=dis;btn.style.opacity=dis?.5:1;
+    btn.textContent=busy?'申し込み中です':(done?(changed?'変更を確定する':'確定済みです'):'確定する');
+    document.getElementById('htkGoNote').textContent=htkLocked()?'':busy?'確定を受け付けました。申し込みが終わるまでお待ちください。'
+      :(done&&!changed)?'この月は確定済みです。○×を変えたときや、他団体の申込に合わせて「足す予定」が出たときだけ、もう一度確定できます。'
+      :'○の日曜は、予定の団体で申し込みます（確定から1時間ほど。予約サイトが使えるのは6〜23時）。確定するまでは申し込みません。×の日曜には申し込みません（入っている申込は取り消しません）。';
+    document.getElementById('htkStatus').innerHTML=skwStatusText(htk.doc).replace('30分ほどで','1時間ほどで');
+  }
+  function htkChanged(){
+    const sd=htk.doc;if(!sd||!sd.days)return true;
+    return htk.st.days.some(d=>{
+      if(!htk.st.slot[d])return false;
+      const v=sd.days[d]||{ok:true,items:[]},ok=htk.dec[d];
+      if((v.ok!==false)!==ok)return true;
+      if(!ok)return false;
+      const had=htkCount(v.items||[]),want=htkCount(htkItems(d));
+      return Object.keys(want).some(k=>want[k]>(had[k]||0));
+    });
+  }
+  window.htkOx=function(d,ok){if(!htk||!htk.st.slot[d])return;htk.dec[d]=ok;htkRender();};
+  window.htkSubmit=async function(){
+    if(!htk||htkLocked())return;
+    const sd=htk.doc;
+    if(sd&&(sd.status==='承認済み'||sd.status==='登録中')){showToast('申し込み中です。終わるまでお待ちください');return;}
+    if(sd&&sd.days&&!htkChanged()){showToast('この月は確定済みです（変更はありません）');return;}
+    const days={};let nOk=0,nNo=0;
+    htk.st.days.forEach(d=>{if(!htk.st.slot[d])return;const ok=htk.dec[d];days[d]={ok,items:ok?htkItems(d):[]};ok?nOk++:nNo++;});
+    if(!confirm(`平塚：${sd&&sd.days?'確定の内容を変えて、':''}○ ${nOk}日を申し込みます（× ${nNo}日）。\nよろしいですか？`))return;
+    const btn=document.getElementById('htkGo');btn.disabled=true;btn.textContent='保存中...';
+    try{
+      await setDoc(doc(db,'lottery_requests','hiratsuka_'+htk.ym),{
+        ym:htk.ym,place:'hiratsuka',stage:'days',days,status:'承認済み',revision:((htk.doc&&htk.doc.revision)||0)+1,
+        approved_by:(auth.currentUser&&auth.currentUser.email)||'',approved_at:serverTimestamp()
+      },{mergeFields:['ym','place','stage','days','status','revision','approved_by','approved_at']});
+      showToast('✅ 受け付けました。1時間ほどで申し込みます');
+      await htkLoad();
     }catch(e){console.error(e);showToast('⚠ 保存できませんでした：'+(e.code||e.message));}
     btn.textContent='確定する';
   };
