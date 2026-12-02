@@ -1709,8 +1709,14 @@
     });
     document.getElementById('skwDays').innerHTML=h;
     document.getElementById('skwGoCard').style.display='block';
-    const btn=document.getElementById('skwGo'),dis=skwLocked();btn.disabled=dis;btn.style.opacity=dis?.5:1;
-    document.getElementById('skwGoNote').textContent=dis?'':'○の土曜は、予定の団体で申し込みます（確定から30分ほど。1日5時より前に確定したときは1日5時すぎ）。確定するまでは申し込みません。×の土曜には予備を足しません（入っている申込は取り消しません）。';
+    // 確定のあとは、○×か「足す予定」が変わったときだけ押せる（別の端末で開いても同じ。2026-12-02）
+    const btn=document.getElementById('skwGo'),sd=skw.doc,busy=sd&&(sd.status==='承認済み'||sd.status==='登録中');
+    const done=sd&&sd.days&&!busy,changed=skwChanged(),dis=skwLocked()||busy||(done&&!changed);
+    btn.disabled=dis;btn.style.opacity=dis?.5:1;
+    btn.textContent=busy?'申し込み中です':(done?(changed?'変更を確定する':'確定済みです'):'確定する');
+    document.getElementById('skwGoNote').textContent=skwLocked()?'':busy?'確定を受け付けました。申し込みが終わるまでお待ちください。'
+      :(done&&!changed)?'この月は確定済みです。○×を変えたときや、他団体の申込に合わせて「足す予定」が出たときだけ、もう一度確定できます。'
+      :'○の土曜は、予定の団体で申し込みます（確定から30分ほど。1日5時より前に確定したときは1日5時すぎ）。確定するまでは申し込みません。×の土曜には予備を足しません（入っている申込は取り消しません）。';
     document.getElementById('skwStatus').innerHTML=skwStatusText(skw.doc);
   }
   function skwStatusText(d){
@@ -1721,12 +1727,25 @@
     if(d.result&&d.result.lines)t+=`<br><span style="font-size:13px;">${escH(d.result.checked_at||'')} の結果</span><br>`+d.result.lines.map(escH).join('<br>');
     return `<div class="apl-status">${t}</div>`;
   }
+  function skwChanged(){
+    const sd=skw.doc;if(!sd||!sd.days)return true;
+    return skw.st.days.some(d=>{
+      const v=sd.days[d]||{ok:true,ids:[]},ok=skw.dec[d];
+      if((v.ok!==false)!==ok)return true;
+      if(!ok)return false;
+      const had=new Set((v.ids||[]).map(Number));
+      return skwIds(d).some(i=>!had.has(i));
+    });
+  }
   window.skwOx=function(d,ok){if(!skw)return;skw.dec[d]=ok;skwRender();};
   window.skwSubmit=async function(){
     if(!skw||skwLocked())return;
+    const sd=skw.doc;
+    if(sd&&(sd.status==='承認済み'||sd.status==='登録中')){showToast('申し込み中です。終わるまでお待ちください');return;}
+    if(sd&&sd.days&&!skwChanged()){showToast('この月は確定済みです（変更はありません）');return;}
     const days={};let nOk=0,nNo=0;
     skw.st.days.forEach(d=>{const ok=skw.dec[d];days[d]={ok,ids:ok?skwIds(d):[]};ok?nOk++:nNo++;});
-    if(!confirm(`寒川：○ ${nOk}日を申し込みます（× ${nNo}日）。\nよろしいですか？`))return;
+    if(!confirm(`寒川：${sd&&sd.days?'確定の内容を変えて、':''}○ ${nOk}日を申し込みます（× ${nNo}日）。\nよろしいですか？`))return;
     const btn=document.getElementById('skwGo');btn.disabled=true;btn.textContent='保存中...';
     try{
       await setDoc(doc(db,'lottery_requests','samukawa_'+skw.ym),{
