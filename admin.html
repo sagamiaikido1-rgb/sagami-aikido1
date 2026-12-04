@@ -1816,6 +1816,7 @@
       `<div class="sp-title">${m}月分 平塚 抽選申込</div>`
       +`<div class="sp-sub">最後に申し込める日 ${escH(htkDay(st.last_day).replace('（日）',''))}（予約サイトは6〜23時。第4月曜・年末年始は使えません）・申込済み${nNow}件・残り${nRest}件（1団体 月5件まで）</div>`
       +`<div class="sp-sub">件数は ${escH(st.at)} 時点です。相模合気道連盟は全面、ほかの団体は1/2面で申し込みます。</div>`
+      +`<div class="sp-sub">見込みは、1/2面2つ（全面は2つ分）に対する申込の組み合わせから計算した目安です。${st.target||95}%を下回った日には、見込みがいちばん上がる申込を「足す予定」に出します。</div>`
       +(htkLocked()?'<div class="sp-warn">最後の日の21時を過ぎたため、ここからは自動で足しています。確定はできません。</div>':'');
     let h='';
     st.days.forEach(d=>{
@@ -1823,9 +1824,12 @@
       if(!s){h+=`<div class="sp-day no"><div class="sp-top"><div class="sp-name">${htkDay(d)}</div></div><div class="sp-line">施設が使えない日です（×・休館）</div></div>`;return;}
       const ok=htk.dec[d],cur=st.current[d]||[],oth=(st.others||{})[d]||0,add=(st.add&&st.add[d])||[];
       const items=htkItems(d).slice(0,htkItems(d).length-add.length),cc=htkCount(cur),seen={};
-      const line1=(cur.length?`連盟側${cur.length}・他団体${oth}`:(oth?`まだ申し込んでいません・他団体${oth}`:'まだ申し込んでいません'))+`　${htkSlot[s]}`;
+      const sp=(st.others_split||{})[d]||{},ch=(st.chance||{})[d],ch2=(st.chance_after||{})[d];
+      const othTxt=oth?`他団体${oth}${sp.full?`（うち全面${sp.full}）`:''}`:'他団体0';
+      const line1=(cur.length?`連盟側${cur.length}・${othTxt}`:`まだ申し込んでいません・${othTxt}`)
+        +(ch!=null?` → 見込み${ch}%`:'')+`　${htkSlot[s]}`;
       const ids=(items.length?items.map(k=>{seen[k]=(seen[k]||0)+1;return htkWho(k)+(seen[k]<=(cc[k]||0)?'（済）':'');}).join('・'):'なし')
-        +(add.length?`<br>足す予定（${add.map(htkWho).join('・')}）`:'');
+        +(add.length?`<br>足す予定（${add.map(htkWho).join('・')}）${ch2!=null?` → 見込み${ch2}%`:''}`:'');
       h+=`<div class="sp-day ${add.length?'low':''} ${ok?'':'no'}">
         <div class="sp-top"><div class="sp-name">${htkDay(d)}</div></div>
         <div class="sp-line">${line1}</div>
