@@ -1510,8 +1510,8 @@
 
   function aplStatusText(d){
     if(!d||!d.status)return '';
-    const st={'承認済み':(apl&&apl.st&&apl.st.preview)?'✅ 確定を保存しました。申込期間の初日0時すぎから申し込みます':'⏳ 確定を受け付けました。30分ほどで申し込みます',
-              '登録中':'⏳ いま申し込んでいます…','登録済み':'✅ 申し込みが終わりました','一部失敗':'⚠ 一部の申し込みに失敗しました',
+    const st={'承認済み':(apl&&apl.st&&apl.st.preview)?'✅ 確定を保存しました。申込期間の初日0時すぎから申し込みます':'⏳ 確定を受け付けました。30分ほどで反映します（足す分があれば申し込みます）',
+              '登録中':'⏳ いま申し込んでいます…','登録済み':(d.result&&((d.result.add===0&&d.result.cancel===0)||(d.result.lines||[]).join('')==='足りない分はありませんでした'))?'✅ 確定を受け付けました（足す分はなかったので、申込は変えていません）':'✅ 申し込みが終わりました','一部失敗':'⚠ 一部の申し込みに失敗しました',
               '確認のみ':'📝 確認のみの設定のため、まだ申し込んでいません'}[d.status]||d.status;
     let t=`<b>${escH(st)}</b>`;
     if(d.result&&d.result.lines){t+=`<br><span style="font-size:13px;">${escH(d.result.checked_at||'')} の結果</span><br>`+d.result.lines.map(escH).join('<br>');}
@@ -1698,7 +1698,7 @@
         ym:apl.ym,stage:'days',days,status:'承認済み',revision:((apl.doc&&apl.doc.revision)||0)+1,
         approved_by:(auth.currentUser&&auth.currentUser.email)||'',approved_at:serverTimestamp()
       },{mergeFields:['ym','stage','days','status','revision','approved_by','approved_at']});
-      showToast(apl.st.preview?'✅ 保存しました。申込期間の初日から申し込みます':'✅ 受け付けました。30分ほどで申し込みます');
+      showToast(apl.st.preview?'✅ 保存しました。申込期間の初日から申し込みます':'✅ 受け付けました。30分ほどで反映します（足す分があれば申し込みます）');
       await loadApply();
     }catch(e){console.error(e);showToast('⚠ 保存できませんでした：'+(e.code||e.message));}
     btn.textContent='確定する';
@@ -1808,7 +1808,7 @@
   }
   function skwStatusText(d){
     if(!d||!d.status)return '';
-    const st={'承認済み':'⏳ 確定を受け付けました。30分ほどで申し込みます','登録中':'⏳ いま申し込んでいます…','登録済み':'✅ 申し込みが終わりました',
+    const st={'承認済み':'⏳ 確定を受け付けました。30分ほどで反映します（足す分があれば申し込みます）','登録中':'⏳ いま申し込んでいます…','登録済み':(d.result&&((d.result.add===0&&d.result.cancel===0)||(d.result.lines||[]).join('')==='足りない分はありませんでした'))?'✅ 確定を受け付けました（足す分はなかったので、申込は変えていません）':'✅ 申し込みが終わりました',
               '一部失敗':'⚠ 一部の申し込みに失敗しました','確認のみ':'📝 試験の設定のため、まだ申し込んでいません'}[d.status]||d.status;
     let t=`<b>${escH(st)}</b>`;
     if(d.result&&d.result.lines)t+=`<br><span style="font-size:13px;">${escH(d.result.checked_at||'')} の結果</span><br>`+d.result.lines.map(escH).join('<br>');
@@ -1839,7 +1839,7 @@
         ym:skw.ym,place:'samukawa',stage:'days',days,status:'承認済み',revision:((skw.doc&&skw.doc.revision)||0)+1,
         approved_by:(auth.currentUser&&auth.currentUser.email)||'',approved_at:serverTimestamp()
       },{mergeFields:['ym','place','stage','days','status','revision','approved_by','approved_at']});
-      showToast('✅ 受け付けました。30分ほどで申し込みます');
+      showToast('✅ 受け付けました。30分ほどで反映します（足す分があれば申し込みます）');
       await skwLoad();
     }catch(e){console.error(e);showToast('⚠ 保存できませんでした：'+(e.code||e.message));}
     btn.textContent='確定する';
@@ -1947,7 +1947,7 @@
         ym:htk.ym,place:'hiratsuka',stage:'days',days,status:'承認済み',revision:((htk.doc&&htk.doc.revision)||0)+1,
         approved_by:(auth.currentUser&&auth.currentUser.email)||'',approved_at:serverTimestamp()
       },{mergeFields:['ym','place','stage','days','status','revision','approved_by','approved_at']});
-      showToast('✅ 受け付けました。1時間ほどで申し込みます');
+      showToast('✅ 受け付けました。1時間ほどで反映します（足す分があれば申し込みます）');
       await htkLoad();
     }catch(e){console.error(e);showToast('⚠ 保存できませんでした：'+(e.code||e.message));}
     btn.textContent='確定する';
