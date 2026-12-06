@@ -1634,8 +1634,11 @@
     const nAdd=Object.values(al).reduce((a,v)=>a+v.length,0);
     if(ck&&!st.preview&&!lock)document.getElementById('aplHead').insertAdjacentHTML('beforeend',
       `<div class="sp-note" style="background:#eef5fd;border-left:4px solid #378ADD;padding:8px 12px;border-radius:6px;margin-top:6px;font-size:15px;line-height:1.7">`
-      +`<b>今は見るだけで大丈夫です。</b>赤い枠の日も、確定の操作はいりません。15日に全部の日の数を見直し、21時に見込みが85%を下回った日へ自動で足します（22:45に残りの予備も配ります）。<br>`
-      +`稽古が要らない日（×）や、柔／柔剣を変えたい日があるときだけ、直して「確定する」を押してください。</div>`
+      +(aplJstNow()<aplDeadline(apl.ym,15,0)
+        ?`<b>${m}月分の申込の締切は${sm}月15日です。${sm}月14日までは見るだけで大丈夫です。</b>赤い枠の日も、確定の操作はいりません。締切日の${sm}月15日に全部の日の数を見直し、21時に見込みが85%を下回った日へ自動で足します（22:45に残りの予備も配ります）。<br>`
+         +`稽古が要らない日（×）や、柔／柔剣を変えたい日があるときだけ、直して「確定する」を押してください。</div>`
+        :`<b>今日（${sm}月15日）は${m}月分の申込の締切日です。</b>21時に、見込みが85%を下回った日へ自動で足します（22:45に残りの予備も配ります）。<br>`
+         +`足したくない日があるときだけ、<b>21時まで</b>に×を付けて「確定する」を押してください（柔／柔剣の切り替えは18時まで）。</div>`)
       +`<div class="sp-sub">予備 <b>${apl.left+nAdd}件</b>${nAdd?`（手で足す予定${nAdd}件・そのあと${apl.left}件）`:''}　`
       +`<label style="white-space:nowrap"><input type="checkbox" ${apl.manual?'checked':''} onchange="aplManual(this.checked)"> 足す件数を自分で決める（管理者用）</label></div>`);
     st.slots.forEach(s=>{
