@@ -1607,7 +1607,7 @@
   function aplOO(s){
     const d=apl.dec[s.g],c=aplCur(s.g),r=aplRow(s.g),ck=apl.st.check;
     if(r&&r.room!==d.room){const cn=(ck&&ck.counts)||{},all=c.judo.length+c.kenjo.length;
-      const n=d.room==='kenjo'?(cn[s.g+' 柔剣']??cn[s.g]??0):(cn[s.g]??0);return {ours:all,others:Math.max(n-all,0),moved:true};}
+      const n=cn[s.g+' 柔剣']??cn[s.g]??0;return {ours:all,others:Math.max(n-all,0),moved:true};}   // 2026-12-06: 日曜朝はどちらの部屋でも柔剣道場の画面の数で数える
     if(r)return {ours:r.ours,others:r.others};
     return null;
   }
