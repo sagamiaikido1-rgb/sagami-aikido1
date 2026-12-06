@@ -227,6 +227,15 @@
     .sp-tag{font-size:12px;font-weight:400;color:var(--text2);margin-left:8px}
     .sp-line{font-size:16px;margin-top:6px}
     .sp-plan{font-size:17px;font-weight:700;margin-top:4px}
+    .sp-add{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:17px}
+    .sp-add .lbl{font-weight:700}
+    .sp-add button{width:48px;height:44px;font-size:24px;line-height:1;border:2px solid var(--border);border-radius:10px;background:var(--white);cursor:pointer;color:var(--text)}
+    .sp-add button:disabled{opacity:.35;cursor:default}
+    .sp-add .num{min-width:2.4em;text-align:center;font-size:22px;font-weight:700}
+    .sp-add .pct{font-weight:700}
+    .sp-add .pct.ok{color:#1D9E75}
+    .sp-add .pct.ng{color:#c53030}
+    .sp-hint{font-size:13px;color:var(--text2);margin-top:2px}
     .sp-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:10px}
     .sp-ids{font-size:13px;color:var(--text2);line-height:1.5}
     .sp-ox{display:flex;gap:8px;flex:none}
@@ -405,9 +414,10 @@
         <h3 id="aplTitle">🗳 抽選申込（茅ヶ崎・総合体育館）</h3>
         <div class="sp-room skw-place" style="margin-bottom:10px"><button id="aplPlaceC" class="on" onclick="aplPlace('c')">茅ヶ崎</button><button id="aplPlaceS" onclick="aplPlace('s')">寒川</button><button id="aplPlaceH" onclick="aplPlace('h')">平塚</button></div>
         <div class="apl-bar">
-          <div class="month-select" style="margin:0"><label style="font-size:13px;color:var(--text2)">対象年月</label><input type="month" id="aplMonth"></div>
-          <button class="btn-secondary" onclick="aplLoadAny()">📥 読み込む</button>
+          <div class="month-select" style="margin:0"><label style="font-size:13px;color:var(--text2)">対象年月</label><input type="month" id="aplMonth" onchange="aplLoadAny()"></div>
+          <button class="btn-primary ana-run" id="aplRunBtn" onclick="aplRunNow()">🔄 今すぐ読み取る</button>
         </div>
+        <div id="aplRun"></div>
         <div id="aplHead"></div>
       </div>
       <div id="aplDays"></div>
@@ -1529,6 +1539,7 @@
   window.openApplyTab=function(){
     const inp=document.getElementById('aplMonth');
     if(!inp.value){const now=aplJstNow();const t=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+(now.getUTCDate()>15?3:2),1));inp.value=t.toISOString().slice(0,7);}
+    if(!document.getElementById('aplRunBtn').disabled)aplCheckRunning();
     if(aplWhere==='s'){if(!skw||skw.ym!==inp.value)skwLoad();return;}
     if(aplWhere==='h'){if(!htk||htk.ym!==inp.value)htkLoad();return;}
     if(!apl||apl.ym!==inp.value)loadApply();
@@ -1548,7 +1559,10 @@
     }
     const dec={};
     st.slots.forEach(s=>{const v=saved&&saved.days&&saved.days[s.g];dec[s.g]={ok:v?v.ok!==false:true,room:(v&&v.room)||s.room};});
-    apl={ym,st,doc:saved,names,dec};
+    // 足す件数(管理者用の＋−で変える)。2026-12-06 決定: 2〜14日は見るだけ。足す分は15日21時・22:45に自動で全体を見て足すので、はじめは0件
+    const order=await repoJson('plan/id_registered.json');
+    st.slots.forEach(s=>{dec[s.g].n=0;});
+    apl={ym,st,doc:saved,names,dec,order:aplOrder(order)};
     aplRender();
   };
 
@@ -1563,10 +1577,46 @@
   function aplRoomLocked(){const now=aplJstNow(),dl=aplDeadline(apl.ym,15,18);return now>=dl;}
 
   // 確定するときに、その日に入れるID（1日の案＋今の申込＋足す案）
-  function aplIds(s){
-    const c=aplCur(s.g),r=aplRow(s.g),set=new Set([...(apl.st.plan[s.g]||[]),...c.judo,...c.kenjo,...((r&&r.add)||[])]);
+  function aplIds(s,al){
+    const c=aplCur(s.g),set=new Set([...(apl.st.plan[s.g]||[]),...c.judo,...c.kenjo,...(((al||aplAlloc())[s.g])||[])]);
     return [...set];
   }
+  // ── 足す件数の＋−(2026-12-06 追加)──
+  // 足すIDは、提案のIDを先に使い、足りない分は登録の新しいIDから選ぶ(1ID 4件まで・同じ日は1件まで。flow.py と同じ決まり)
+  const APL_CAP=4;
+  function aplOrder(f){
+    const ids=Array.from({length:18},(_,k)=>k+1),o=((f&&f.order_newest_first)||[]).map(Number),rk={};o.forEach((i,n)=>rk[i]=n);
+    return ids.sort((a,b)=>((rk[a]??99)-(rk[b]??99))||(b-a));
+  }
+  function aplUse(){   // 今の申込: ID → 枠の一覧
+    const cur=(apl.st.check&&apl.st.check.current)||apl.st.current||{},u={};
+    Object.entries(cur).forEach(([k,ids])=>ids.forEach(i=>{(u[i]=u[i]||[]).push(k);}));
+    return u;
+  }
+  function aplFree(u,g,i){const l=u[i]||[];return l.length<APL_CAP&&!l.some(k=>k.slice(0,10)===g.slice(0,10));}
+  function aplAlloc(){   // → {稽古枠: [足すID]}(○で、足す件数が1以上の日だけ)
+    const u=aplUse(),out={},days=apl.st.slots.filter(s=>apl.dec[s.g].ok&&apl.dec[s.g].n>0);
+    const take=(g,i)=>{(u[i]=u[i]||[]).push(g);out[g].push(i);};
+    days.forEach(s=>{out[s.g]=[];const r=aplRow(s.g);((r&&r.add)||[]).slice(0,apl.dec[s.g].n).forEach(i=>{if(aplFree(u,s.g,i))take(s.g,i);});});
+    days.forEach(s=>{for(const i of apl.order){if(out[s.g].length>=apl.dec[s.g].n)break;if(aplFree(u,s.g,i))take(s.g,i);}});
+    apl.left=apl.order.filter(i=>(u[i]||[]).length<APL_CAP).reduce((a,i)=>a+APL_CAP-(u[i]||[]).length,0);
+    apl.freeAfter=g=>apl.order.some(i=>aplFree(u,g,i));
+    return out;
+  }
+  // その日の連盟・他団体の数(柔／柔剣を切り替えた日は、移したときの数)
+  function aplOO(s){
+    const d=apl.dec[s.g],c=aplCur(s.g),r=aplRow(s.g),ck=apl.st.check;
+    if(r&&r.room!==d.room){const cn=(ck&&ck.counts)||{},all=c.judo.length+c.kenjo.length;
+      const n=d.room==='kenjo'?(cn[s.g+' 柔剣']??cn[s.g]??0):(cn[s.g]??0);return {ours:all,others:Math.max(n-all,0),moved:true};}
+    if(r)return {ours:r.ours,others:r.others};
+    return null;
+  }
+  window.aplManual=function(on){if(!apl)return;apl.manual=on;if(!on)apl.st.slots.forEach(s=>{apl.dec[s.g].n=0;});aplRender();};
+  window.aplStep=function(g,k){
+    if(!apl||aplLocked())return;const d=apl.dec[g];
+    if(k>0){aplAlloc();if(!apl.freeAfter(g)){showToast('この日に足せる番号が残っていません');return;}}
+    d.n=Math.max(0,d.n+k);if(k>0&&!d.ok)d.ok=true;aplRender();
+  };
 
   function aplRender(){
     const st=apl.st,ck=st.check,[y,m]=apl.ym.split('-').map(Number);
@@ -1576,26 +1626,43 @@
     document.getElementById('aplHead').innerHTML=
       `<div class="sp-title">${m}月分 抽選申込</div>`
       +`<div class="sp-sub">締切 ${sm}/15 23:59・案${nPlan}件・申込済み${nNow}件・予備${72-Math.max(nPlan,nNow)}件</div>`
-      +(ck?`<div class="sp-sub">件数は ${escH(ck.at)} 時点です（毎日18時に読み直します）</div>`:'')
+      +(ck?`<div class="sp-sub">件数は ${escH(ck.at)} 時点です（2〜15日の毎日18時に自動で読み直します。すぐ見たいときは「🔄 今すぐ読み取る」）</div>`:'')
       +(st.preview?`<div class="sp-warn">申込期間（${sm}月1日〜）の前の<b>仮の案</b>です。今のうちに○×を付けて確定しておけば、${sm}月1日0時すぎから順に申し込みます。</div>`:'')
       +(aplLocked()?`<div class="sp-warn">15日21時を過ぎたため、残りは自動で申し込んでいます。ここでの確定はできません。</div>`:'');
     let h='';
+    const al=aplAlloc(),lock=aplLocked();
+    const nAdd=Object.values(al).reduce((a,v)=>a+v.length,0);
+    if(ck&&!st.preview&&!lock)document.getElementById('aplHead').insertAdjacentHTML('beforeend',
+      `<div class="sp-note" style="background:#eef5fd;border-left:4px solid #378ADD;padding:8px 12px;border-radius:6px;margin-top:6px;font-size:15px;line-height:1.7">`
+      +`<b>今は見るだけで大丈夫です。</b>赤い枠の日も、確定の操作はいりません。15日に全部の日の数を見直し、21時に見込みが85%を下回った日へ自動で足します（22:45に残りの予備も配ります）。<br>`
+      +`稽古が要らない日（×）や、柔／柔剣を変えたい日があるときだけ、直して「確定する」を押してください。</div>`
+      +`<div class="sp-sub">予備 <b>${apl.left+nAdd}件</b>${nAdd?`（手で足す予定${nAdd}件・そのあと${apl.left}件）`:''}　`
+      +`<label style="white-space:nowrap"><input type="checkbox" ${apl.manual?'checked':''} onchange="aplManual(this.checked)"> 足す件数を自分で決める（管理者用）</label></div>`);
     st.slots.forEach(s=>{
       const d=apl.dec[s.g],c=aplCur(s.g),r=aplRow(s.g),room=d.room;
       const ours=(room==='kenjo'?c.kenjo:c.judo).length;
-      const low=r&&r.add&&r.add.length;
       const isSunAm=s.kind==='日曜朝';
-      let line1,line2='',ids='';
-      if(r&&r.room!==room){   // 柔／柔剣を切り替えた日: 移したときの見込み（柔剣道場は剣道場だけの団体とも争う）
-        const cn=(ck&&ck.counts)||{},all=c.judo.length+c.kenjo.length;
-        const n=room==='kenjo'?(cn[s.g+' 柔剣']??cn[s.g]??0):(cn[s.g]??0);
-        const o=Math.max(n-all,0);
-        line1=`${room==='kenjo'?'柔剣道場':'柔道場'}にすると 連盟${all}・他団体${o} → 見込み${aplPct(all+o?all/(all+o):1)}`;
-      }else if(r){line1=`連盟${r.ours}・他団体${r.others} → 見込み${aplPct(r.before)}`;}
-      else{line1=ours?`申込済み${ours}件`:'まだ申し込んでいません';}
-      if(low)line2=`<div class="sp-plan">提案：＋${r.add.length}件で見込み${aplPct(r.after)}</div>`;
+      const oo=aplOO(s),add=al[s.g]||[];
+      let line1,line2='',ids='',low=false;
+      if(oo){
+        const p0=oo.ours+oo.others?oo.ours/(oo.ours+oo.others):1;
+        line1=(oo.moved?`${room==='kenjo'?'柔剣道場':'柔道場'}にすると `:'')+`連盟${oo.ours}・他団体${oo.others} → 今の見込み${aplPct(p0)}`;
+        const n=add.length,a=oo.ours+n,p1=a+oo.others?a/(a+oo.others):1;
+        low=d.ok&&p1<APL_TARGET;
+        if(ck&&!apl.manual&&r&&r.add&&r.add.length&&!oo.moved)
+          line2=`<div class="sp-plan">15日21時に自動で＋${r.add.length}件の予定（見込み${aplPct(r.after)}）</div><div class="sp-hint">今の数のままなら。15日の数で計算し直します</div>`;
+        if(ck&&apl.manual){
+          line2=`<div class="sp-add"><span class="lbl">足す</span>`
+            +`<button ${lock||d.n<=0?'disabled':''} onclick="aplStep('${s.g}',-1)" aria-label="1件減らす">−</button>`
+            +`<span class="num">${n}件</span>`
+            +`<button ${lock?'disabled':''} onclick="aplStep('${s.g}',1)" aria-label="1件増やす">＋</button>`
+            +`<span class="pct ${p1>=APL_TARGET?'ok':'ng'}">→ 見込み${aplPct(p1)}</span></div>`
+            +(r&&r.add&&r.add.length&&!oo.moved?`<div class="sp-hint">提案は＋${r.add.length}件（見込み${aplPct(r.after)}）</div>`:'')
+            +(d.n>n&&d.ok?`<div class="sp-hint" style="color:#c53030">足せる番号が足りないため、${n}件までです</div>`:'');
+        }
+      }else{line1=ours?`申込済み${ours}件`:'まだ申し込んでいません';}
       const planIds=st.plan[s.g]||[];
-      ids=`${planIds.length}件（${planIds.join('・')}）`+(low?`<br>足す番号（${r.add.join('・')}）`:'');
+      ids=`${planIds.length}件（${planIds.join('・')}）`+(add.length?`<br>足す番号（${add.join('・')}）`:'');
       const roomSel=isSunAm?`<div class="sp-room ${aplRoomLocked()?'off':''}"><button class="${room==='judo'?'on':''}" onclick="aplRoom('${s.g}','judo')">柔</button><button class="${room==='kenjo'?'on':''}" onclick="aplRoom('${s.g}','kenjo')">柔剣</button></div>`:'';
       h+=`<div class="sp-day ${low?'low':''} ${d.ok?'':'no'}">
         <div class="sp-top"><div class="sp-name">${aplDay(s.g)}${s.kind==='日曜夜'?'<span class="sp-tag">朝が×のため夜</span>':''}</div>${roomSel}</div>
@@ -1618,9 +1685,10 @@
   window.submitDays=async function(){
     if(!apl||aplLocked())return;
     const days={};let nOk=0,nNo=0;
-    apl.st.slots.forEach(s=>{const d=apl.dec[s.g];days[s.g]={ok:d.ok,room:d.room,ids:d.ok?aplIds(s):[]};d.ok?nOk++:nNo++;});
+    const al=aplAlloc();let nAdd=0;
+    apl.st.slots.forEach(s=>{const d=apl.dec[s.g];days[s.g]={ok:d.ok,room:d.room,ids:d.ok?aplIds(s,al):[]};nAdd+=d.ok?(al[s.g]||[]).length:0;d.ok?nOk++:nNo++;});
     const kenjo=apl.st.slots.filter(s=>apl.dec[s.g].ok&&apl.dec[s.g].room==='kenjo').map(s=>aplDay(s.g));
-    if(!confirm(`○ ${nOk}日を申し込みます（× ${nNo}日）。`+(kenjo.length?`\n柔剣道場：${kenjo.join('、')}`:'')+'\nよろしいですか？'))return;
+    if(!confirm(`○ ${nOk}日を申し込みます（× ${nNo}日）。`+(nAdd?`\n足す件数：合計${nAdd}件`:'')+(kenjo.length?`\n柔剣道場：${kenjo.join('、')}`:'')+'\nよろしいですか？'))return;
     const btn=document.getElementById('aplGo');btn.disabled=true;btn.textContent='保存中...';
     try{
       await setDoc(doc(db,'lottery_requests',apl.ym),{
@@ -1666,7 +1734,9 @@
     // 平塚の申込期間は2か月前の1日〜末日なので、いつ開いても2か月先
     const t=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+(w==='h'?2:(now.getUTCDate()>(w==='s'?14:15)?3:2)),1));
     inp.value=t.toISOString().slice(0,7);
+    document.getElementById('aplRun').innerHTML='';
     aplLoadAny();
+    aplCheckRunning();
   };
   window.aplLoadAny=function(){return aplWhere==='s'?skwLoad():aplWhere==='h'?htkLoad():loadApply();};
   function skwDay(d){const x=new Date(d+'T00:00:00');return `${x.getMonth()+1}/${x.getDate()}（土）昼`;}
@@ -2036,6 +2106,61 @@
   async function anaCheckRunning(){
     if(!anaTok()||anaTimer&&document.getElementById('anaRunBtn').disabled)return;
     try{const run=await anaLatestRun();if(run&&run.status!=='completed'&&run.event==='workflow_dispatch')anaWatch(new Date(run.created_at).getTime());}catch(e){}
+  }
+
+  // ── 抽選申込タブの「今すぐ読み取る」(2026-12-06 追加) ──
+  // 場所ごとに、読み取りだけの処理を動かす。申込や取消はしない(茅ヶ崎の check は見込みが下がった枠があればメールだけ送る)。
+  // 鍵は抽選分析タブと同じもの(lottery_settings/github)を使う。
+  const APL_RUN={
+    c:{wf:'flow.yml',inputs:ym=>({cmd:'check',month:ym}),name:'茅ヶ崎'},
+    s:{wf:'samukawa_flow.yml',inputs:ym=>({flow:'check',month:ym}),name:'寒川'},
+    h:{wf:'hiratsuka_flow.yml',inputs:ym=>({flow:'check',month:ym}),name:'平塚'}};
+  let aplTimer=null;
+  function aplRunMsg(html,cls=''){document.getElementById('aplRun').innerHTML=html?`<div class="ana-runbox ${cls}">${html}</div>`:'';}
+  function aplBtn(busy){const b=document.getElementById('aplRunBtn');b.disabled=busy;b.textContent=busy?'⏳ 読み取り中…':'🔄 今すぐ読み取る';}
+  window.aplRunNow=async function(){
+    const ym=document.getElementById('aplMonth').value,w=aplWhere,R=APL_RUN[w];
+    if(!ym){showToast('対象年月を選んでください');return;}
+    if(w==='c'){   // 茅ヶ崎の読み直しは、申込中の月の2〜15日だけ動く(flow.py の決まり)
+      const now=aplJstNow(),d=now.getUTCDate(),cur=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+2,1)).toISOString().slice(0,7);
+      if(d<2||d>15){aplRunMsg('茅ヶ崎の読み直しは、申込期間の<b>2〜15日</b>だけです。今は読み取れません。','ng');return;}
+      if(ym!==cur){aplRunMsg(`読み直せるのは、いま申込中の <b>${+cur.slice(5)}月分</b> だけです。対象年月を ${cur.replace('-','年').replace(/^(\d+年)0?/,'$1')}月 にしてから押してください。`,'ng');return;}
+    }
+    await anaLoadTok();
+    if(!anaTok()){aplRunMsg('「今すぐ読み取る」には GitHub の鍵の登録が必要です。「📊 抽選分析」タブの「🔄 今すぐ読み取る」で鍵を登録してから、もう一度押してください。','ng');return;}
+    aplBtn(true);aplRunMsg('読み取りを頼んでいます…');
+    let r;
+    try{r=await anaGh(`actions/workflows/${R.wf}/dispatches`,{method:'POST',body:JSON.stringify({ref:'main',inputs:R.inputs(ym)})});}
+    catch(e){aplBtn(false);aplRunMsg('GitHub につながりませんでした。通信状態を確かめて、もう一度押してください。','ng');return;}
+    if(r.status===401||r.status===403||r.status===404){aplBtn(false);anaTokLoaded=false;aplRunMsg('鍵が使えませんでした（期限切れ・権限不足の可能性）。「📊 抽選分析」タブで新しい鍵を登録してください。','ng');return;}
+    if(r.status!==204){aplBtn(false);aplRunMsg(`読み取りを始められませんでした（${r.status}）。少し待ってもう一度押してください。`,'ng');return;}
+    aplWatch(w,Date.now());
+  };
+  // 押した後に始まった実行が、全部終わるまで見守る(同じ処理が時刻で動いていても取り違えないように)
+  async function aplRuns(w,since){
+    const r=await anaGh(`actions/workflows/${APL_RUN[w].wf}/runs?per_page=5`);
+    if(!r.ok)return null;const j=await r.json();
+    return (j.workflow_runs||[]).filter(x=>new Date(x.created_at).getTime()>=since-60000);
+  }
+  function aplWatch(w,startedAt){
+    clearInterval(aplTimer);aplBtn(true);
+    const tick=async()=>{
+      if(aplWhere!==w){clearInterval(aplTimer);aplBtn(false);aplRunMsg('');return;}   // 場所を切り替えたら見守りをやめる(読み取りは続く)
+      let runs=null;try{runs=await aplRuns(w,startedAt);}catch(e){}
+      const mins=Math.floor((Date.now()-startedAt)/60000);
+      if(!runs||!runs.length){aplRunMsg(`⏳ 読み取りの順番を待っています…（${mins}分経過）`);return;}
+      if(runs.some(x=>x.status!=='completed')){aplRunMsg(`⏳ ${APL_RUN[w].name}の予約サイトを読み取っています…（${mins}分経過。いつもは10〜20分）<br><span style="font-size:12px;color:var(--text2)">この画面を閉じても読み取りは続きます。あとで開けば新しい数が出ます。</span>`);return;}
+      clearInterval(aplTimer);aplBtn(false);
+      if(runs.some(x=>x.conclusion==='success')){await new Promise(z=>setTimeout(z,8000));await aplLoadAny();aplRunMsg('✅ 最新の数に変わりました。','ok');}
+      else aplRunMsg('読み取りがうまくいきませんでした（自宅のパソコンが止まっている、または予約サイトに入れなかった可能性）。少し時間をおいて、もう一度押してください。','ng');
+    };
+    tick();aplTimer=setInterval(tick,30000);
+  }
+  async function aplCheckRunning(){   // 開いたときに、手で頼んだ読み取りが動いていれば見守る
+    await anaLoadTok();if(!anaTok())return;
+    try{const r=await anaGh(`actions/workflows/${APL_RUN[aplWhere].wf}/runs?per_page=1`);if(!r.ok)return;
+      const run=((await r.json()).workflow_runs||[])[0];
+      if(run&&run.status!=='completed'&&run.event==='workflow_dispatch'&&Date.now()-new Date(run.created_at).getTime()<3600e3)aplWatch(aplWhere,new Date(run.created_at).getTime());}catch(e){}
   }
 
   // IDごとの申込の数・その日に申し込んでいるか
