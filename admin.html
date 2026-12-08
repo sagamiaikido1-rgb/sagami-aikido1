@@ -316,7 +316,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-11-26</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-08</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -451,8 +451,9 @@
     <!-- 抽選分析 -->
     <div id="tab-analysis" class="tab-content">
       <div class="section-card">
-        <h3>📊 抽選分析（茅ヶ崎・総合体育館 柔道場・柔剣道場）</h3>
-        <p class="ana-note" style="margin-top:0">市のサイトから抽選の件数と全IDの申込を読み取って表示します（申込期間の1〜15日は朝7時・夜7時ごろに自動。ただしGitHubの都合で数時間遅れることがあります）。<b>最新の数を見たいときは「🔄 今すぐ読み取る」</b>を押してください（10〜20分かかります）。申込や取消はしません。</p>
+        <div class="sp-room" style="margin-bottom:10px"><button id="anaPlaceC" class="on" onclick="anaPlace('c')">茅ヶ崎</button><button id="anaPlaceS" onclick="anaPlace('s')">寒川</button><button id="anaPlaceH" onclick="anaPlace('h')">平塚</button></div>
+        <h3 id="anaTitle">📊 抽選分析（茅ヶ崎・総合体育館 柔道場・柔剣道場）</h3>
+        <p class="ana-note" style="margin-top:0" id="anaLead">市のサイトから抽選の件数と全IDの申込を読み取って表示します（申込期間の1〜15日は朝7時・夜7時ごろに自動。ただしGitHubの都合で数時間遅れることがあります）。<b>最新の数を見たいときは「🔄 今すぐ読み取る」</b>を押してください（10〜20分かかります）。申込や取消はしません。</p>
         <div class="ana-bar">
           <div class="month-select" style="margin:0"><label style="font-size:13px;color:var(--text2)">対象年月</label><input type="month" id="anaMonth" onchange="loadAnalysis()"></div>
           <button class="btn-primary ana-run" id="anaRunBtn" onclick="anaRunNow()">🔄 今すぐ読み取る</button>
@@ -486,7 +487,33 @@
           <p class="ana-note">「足せるID」は、上限（4件）に残りがあり、その日にまだ申し込んでいないIDです。番号の大きい順に並べています。日曜朝に足すときは柔剣道場を考えています。実際に足すかどうかは、先生と代表代行の判断です。</p>
         </div>
       </div>
-      <div class="section-card">
+      <!-- 抽選分析（寒川・平塚）2026-12-08 追加 -->
+      <div id="anaBodyX" style="display:none">
+        <div class="section-card">
+          <h3><span class="ana-num">1</span>現時点の抽選状況</h3>
+          <div class="ana-tiles" id="anaXTiles"></div>
+          <h4 style="font-size:15px;margin:16px 0 4px">日ごとの件数（予約サイトの表示）</h4>
+          <div class="ana-wrap"><table class="ana-t" id="anaXRaw"></table></div>
+          <p class="ana-note" id="anaXRawNote"></p>
+          <h4 style="font-size:15px;margin:16px 0 4px">団体ごとの申込</h4>
+          <div class="ana-wrap"><table class="ana-t" id="anaXIds"></table></div>
+          <div id="anaXWarn"></div>
+        </div>
+        <div class="section-card">
+          <h3><span class="ana-num">2</span>日ごとの当選の見込み</h3>
+          <div class="ana-wrap"><table class="ana-t" id="anaXRate"></table></div>
+          <p class="ana-note" id="anaXRateNote"></p>
+        </div>
+        <div class="section-card">
+          <h3><span class="ana-num">3</span>あと何件足せば見込みが上がるか</h3>
+          <div class="ana-target" id="anaXGoalBox"><label for="anaXGoal">目標の見込み</label>
+            <select id="anaXGoal" onchange="anaRenderX()"><option value="0.8">80%</option><option value="0.85">85%</option><option value="0.9">90%</option><option value="0.95" selected>95%</option></select></div>
+          <div class="ana-wrap"><table class="ana-t" id="anaXAdd"></table></div>
+          <div id="anaXSum"></div>
+          <p class="ana-note" id="anaXAddNote"></p>
+        </div>
+      </div>
+      <div class="section-card" id="anaHistCard">
         <details id="anaHist" ontoggle="if(this.open)anaLoadHist()">
           <summary style="cursor:pointer;font-weight:700;font-size:15px">🗂 IDごとの記録（参考）</summary>
           <p class="ana-note">どのIDを、いつ、どの枠に申し込んだかの記録です（新しい仕組みで申し込んだ分。2027年2月分から）。後で「新しく登録したIDは当たりやすいか」を確かめるために残しています。</p>
@@ -855,9 +882,9 @@
       </div>
 
       <div class="section-card" style="border-top:3px solid #1D9E75;">
-        <h3>📊 抽選分析（毎月1日〜15日・茅ヶ崎）<span style="color:#1D9E75;font-size:12px;margin-left:6px;">【NEW】</span></h3>
+        <h3>📊 抽選分析（茅ヶ崎・寒川・平塚）<span style="color:#1D9E75;font-size:12px;margin-left:6px;">【NEW】</span></h3>
         <p style="font-size:14px;margin-bottom:12px;line-height:1.8;">
-          茅ヶ崎・総合体育館（柔道場・柔剣道場）の抽選について、<b>今の申込数</b>、<b>稽古枠ごとの当選確率</b>、<b>あと何件足せば確率が上がるか</b>を1つの画面で見られます。申込期間（1日〜15日）の<b>朝7時・夜7時ごろ</b>に市のサイトから自動で読み取ります。<b>この画面から申込や取消はしません。</b>
+          茅ヶ崎・総合体育館（柔道場・柔剣道場）の抽選について、<b>今の申込数</b>、<b>稽古枠ごとの当選確率</b>、<b>あと何件足せば確率が上がるか</b>を1つの画面で見られます。申込期間（1日〜15日）の<b>朝7時・夜7時ごろ</b>に市のサイトから自動で読み取ります。<b>この画面から申込や取消はしません。</b><br>画面の上の<b>「茅ヶ崎／寒川／平塚」</b>で道場を切り替えられます（2026年12月8日 追加）。寒川は各土曜を「2件＋他団体の数」にするための足りない件数、平塚は1/2面・全面をあわせた見込み（目標95%）と、見込みがいちばん上がる足し方を出します。
         </p>
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;gap:12px;align-items:flex-start;">
@@ -1991,6 +2018,7 @@
   window.openAnalysisTab=function(){
     const inp=document.getElementById('anaMonth');
     if(inp.value)return;
+    if(anaWhere!=='c'){anaPlace(anaWhere);return;}
     const t=new Date();t.setDate(1);t.setMonth(t.getMonth()+(new Date().getDate()<=15?2:3));
     inp.value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;
     loadAnalysis();
@@ -2029,6 +2057,8 @@
   };
 
   window.loadAnalysis=async function(){
+    document.getElementById('anaBodyX').style.display='none';
+    if(anaWhere!=='c')return anaLoadX();
     const ym=document.getElementById('anaMonth').value;
     const info=document.getElementById('anaInfo');
     document.getElementById('anaBody').style.display='none';
@@ -2104,26 +2134,32 @@
     if(!anaTok()){anaShowTokenForm();return;}
     anaBtn(true);anaRunMsg('読み取りを頼んでいます…');
     let r;
-    try{r=await anaGh('actions/workflows/analyze.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{month:ym}})});}
+    const W=ANA_WF[anaWhere];
+    try{r=await anaGh(`actions/workflows/${W.wf}/dispatches`,{method:'POST',body:JSON.stringify({ref:'main',inputs:W.inputs(ym)})});}
     catch(e){anaBtn(false);anaRunMsg('GitHub につながりませんでした。通信状態を確かめて、もう一度押してください。','ng');return;}
     if(r.status===401||r.status===403||r.status===404){anaBtn(false);anaTokLoaded=false;anaShowTokenForm('鍵が使えませんでした（期限切れ・権限不足の可能性）。新しい鍵を登録してください。');return;}
     if(r.status!==204){anaBtn(false);anaRunMsg(`読み取りを始められませんでした（${r.status}）。少し待ってもう一度押してください。`,'ng');return;}
     try{sessionStorage.setItem('anaRunAt',String(Date.now()));}catch(e){}
     anaWatch(Date.now());
   };
+  // 場所ごとの読み取りの処理（申込や取消はしない）。寒川・平塚は抽選申込タブの「今すぐ読み取る」と同じもの
+  const ANA_WF={c:{wf:'analyze.yml',inputs:ym=>({month:ym})},
+    s:{wf:'samukawa_flow.yml',inputs:ym=>({flow:'check',month:ym})},
+    h:{wf:'hiratsuka_flow.yml',inputs:ym=>({flow:'check',month:ym})}};
 
   // 実行中の読み取りを見守り、終わったら表示し直す
   async function anaLatestRun(){
-    const r=await anaGh('actions/workflows/analyze.yml/runs?per_page=1');
+    const r=await anaGh(`actions/workflows/${ANA_WF[anaWhere].wf}/runs?per_page=1`);
     if(!r.ok)return null;const j=await r.json();return (j.workflow_runs||[])[0]||null;
   }
   function anaWatch(startedAt){
-    clearInterval(anaTimer);anaBtn(true);
+    clearInterval(anaTimer);anaBtn(true);const w0=anaWhere;
     const tick=async()=>{
+      if(anaWhere!==w0){clearInterval(anaTimer);anaBtn(false);document.getElementById('anaRun').innerHTML='';return;}   // 場所を切り替えたら見守りをやめる(読み取りは続く)
       let run=null;try{run=await anaLatestRun();}catch(e){}
       const mins=Math.floor((Date.now()-startedAt)/60000);
       if(!run||new Date(run.created_at).getTime()<startedAt-120000){anaRunMsg(`⏳ 読み取りの順番を待っています…（${mins}分経過）`);return;}
-      if(run.status!=='completed'){anaRunMsg(`⏳ 市のサイトを読み取っています…（${mins}分経過。いつもは10〜20分）<br><span style="font-size:12px;color:var(--text2)">この画面を閉じても読み取りは続きます。あとで開けば新しい数が出ます。</span>`);return;}
+      if(run.status!=='completed'){anaRunMsg(`⏳ ${{c:'茅ヶ崎',s:'寒川',h:'平塚'}[w0]}の予約サイトを読み取っています…（${mins}分経過。いつもは10〜20分）<br><span style="font-size:12px;color:var(--text2)">この画面を閉じても読み取りは続きます。あとで開けば新しい数が出ます。</span>`);return;}
       clearInterval(anaTimer);anaBtn(false);try{sessionStorage.removeItem('anaRunAt');}catch(e){}
       if(run.conclusion==='success'){await new Promise(z=>setTimeout(z,8000));await loadAnalysis();anaRunMsg('✅ 最新の数に変わりました。','ok');}
       else anaRunMsg('読み取りがうまくいきませんでした。少し時間をおいて、もう一度押してください。','ng');
@@ -2255,6 +2291,192 @@
       +(shortAll.length?`<div class="ana-alert">足せるIDが足りない枠があります：${escH(shortAll.join('、'))}。目標を下げるか、ほかの枠の申込を移すことを検討してください。</div>`:'')
       +(needAll>spare?`<div class="ana-alert">目標までに足す合計（${needAll}件）が、予備（${spare}件）を超えています。</div>`:''):'';
   };
+
+
+  // ── 抽選分析（寒川・平塚）2026-12-08 追加 ──
+  // 抽選申込タブと同じ plan/samukawa_flow_YYYY-MM.json・plan/hiratsuka_flow_YYYY-MM.json を読んで、分析の形で見せる。
+  // 申込や取消はしない。計算のしかたは Project の「当選確率の算出方法」（2026-12-07）に合わせる。
+  let anaWhere='c', anaX=null;
+  const ANA_PLACE={
+    c:{title:'📊 抽選分析（茅ヶ崎・総合体育館 柔道場・柔剣道場）',lead:'市のサイトから抽選の件数と全IDの申込を読み取って表示します（申込期間の1〜15日は朝7時・夜7時ごろに自動。ただしGitHubの都合で数時間遅れることがあります）。<b>最新の数を見たいときは「🔄 今すぐ読み取る」</b>を押してください（10〜20分かかります）。申込や取消はしません。'},
+    s:{title:'📊 抽選分析（寒川・総合体育館 武道場畳・土曜昼）',file:'samukawa',name:'寒川',lead:'寒川の予約サイトから、土曜昼の抽選の件数と5団体の申込を読み取って表示します（申込期間の1〜14日は毎日20:35ごろ、14日は9時・15時にも自動）。<b>最新の数を見たいときは「🔄 今すぐ読み取る」</b>を押してください（10〜20分かかります）。申込や取消はしません。'},
+    h:{title:'📊 抽選分析（平塚・総合体育館 第1武道場・日曜）',file:'hiratsuka',name:'平塚',lead:'平塚の予約サイトから、日曜の抽選の件数（1/2面・全面）と4団体の申込を読み取って表示します（申込期間の1日〜月末に毎日自動。予約サイトは夜間使えません）。<b>最新の数を見たいときは「🔄 今すぐ読み取る」</b>を押してください（10〜20分かかります）。申込や取消はしません。'}};
+  window.anaPlace=function(w){
+    anaWhere=w;anaX=null;
+    ['C','S','H'].forEach(k=>document.getElementById('anaPlace'+k).className=w===k.toLowerCase()?'on':'');
+    document.getElementById('anaTitle').textContent=ANA_PLACE[w].title;
+    document.getElementById('anaLead').innerHTML=ANA_PLACE[w].lead;
+    document.getElementById('anaHistCard').style.display=w==='c'?'':'none';
+    document.getElementById('anaCsvBtn').style.display='none';
+    document.getElementById('anaBody').style.display='none';
+    document.getElementById('anaBodyX').style.display='none';
+    document.getElementById('anaRun').innerHTML='';clearInterval(anaTimer);anaBtn(false);
+    // 申込中の月：茅ヶ崎は15日まで・寒川は14日まで2か月先（過ぎたら3か月先）、平塚はいつでも2か月先
+    const now=aplJstNow(),dd=now.getUTCDate();
+    const add=w==='h'?2:(dd>(w==='s'?14:15)?3:2);
+    document.getElementById('anaMonth').value=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+add,1)).toISOString().slice(0,7);
+    loadAnalysis();
+  };
+
+  async function anaLoadX(){
+    const w=anaWhere,P=ANA_PLACE[w],ym=document.getElementById('anaMonth').value,info=document.getElementById('anaInfo');
+    if(!ym){showToast('対象年月を選んでください');return;}
+    info.innerHTML='<p style="font-size:13px;margin-top:10px;">読み込み中...</p>';
+    const st=await repoJson(`plan/${P.file}_flow_${ym}.json`);
+    let names={};
+    try{const x=await getDoc(doc(db,'lottery_settings',P.file+'_names'));if(x.exists())names=x.data().names||{};}catch(e){}
+    if(anaWhere!==w)return;
+    if(!st||st.version!==1){
+      info.innerHTML=`<div class="lot-note" style="background:#fffbeb;border-left:4px solid #d4a017;">この月の${P.name}のデータはまだありません。申込案は申込期間の前の月の25日に作られます。<br>申込期間中なら「🔄 今すぐ読み取る」を押すと、10〜20分ほどで表示されます。</div>`;
+      anaX=null;anaCheckRunning();return;
+    }
+    anaX={w,st,names,ym};
+    const last=w==='s'?(()=>{const [y,m]=ym.split('-').map(Number),x=new Date(Date.UTC(y,m-3,14));return `${x.getUTCMonth()+1}月14日`;})()
+      :(st.last_day?`${+st.last_day.slice(5,7)}月${+st.last_day.slice(8)}日`:'月末');
+    info.innerHTML=`<div class="lot-note" style="background:#f0fdf4;border-left:4px solid #1D9E75;">${escH(st.at||'')} 時点の数です。他団体は締切（${last}）まで申し込めるので、数は変わります。</div>`;
+    document.getElementById('anaBodyX').style.display='block';
+    anaRenderX();anaCheckRunning();
+  }
+
+  const anaXWho=(i)=>{const n=anaX.names[String(i)];return n?escH(n):'ID'+i;};
+  const anaXCls=(r,goal)=>r==null?'ana-mute':r<0.7?'ana-bad':r<goal-1e-9?'ana-warn':'ana-ok';
+  // 平塚の見込み（hiratsuka_flow.py の win_chance と同じ）：申込をくじのように1列に並べ、
+  // 1/2面は空きが1つあれば当たり、全面は2つとも空いていれば当たり、として連盟側のどれかが当たる確率
+  function anaWin(oh,of,th,tf){
+    const memo=new Map();
+    const go=(oh,of,th,tf,free)=>{
+      const n=oh+of+th+tf;if(free===0||n===0)return 0;
+      const k=`${oh},${of},${th},${tf},${free}`;if(memo.has(k))return memo.get(k);
+      let p=0;
+      if(oh)p+=oh/n;
+      if(of)p+=of/n*(free===2?1:go(oh,of-1,th,tf,free));
+      if(th)p+=th/n*go(oh,of,th-1,tf,free-1);
+      if(tf)p+=tf/n*(free===2?go(oh,of,th,tf-1,0):go(oh,of,th,tf-1,free));
+      memo.set(k,p);return p;};
+    return oh+of===0?0:go(oh,of,th,tf,2);
+  }
+  const anaFace=a=>{let h=0,f=0;(a||[]).forEach(k=>k.endsWith('@full')?f++:h++);return {h,f};};
+  const anaHChance=(keys,o)=>{const c=anaFace(keys);return anaWin(c.h,c.f,(o&&o.half)||0,(o&&o.full)||0);};
+
+  window.anaRenderX=function(){
+    if(!anaX)return;
+    if(anaX.w==='s')anaRenderS();else anaRenderH();
+  };
+
+  function anaRenderS(){
+    const st=anaX.st,days=st.days||[],lim=st.limit||4,ids=st.ids||[];
+    const cur=d=>(st.current[d]||[]).map(Number),oth=d=>(st.others||{})[d]||0;
+    const rate=d=>{const o=cur(d).length,x=oth(d);return o?o/(o+x):(x?0:null);};
+    const total=days.reduce((a,d)=>a+cur(d).length,0),othAll=days.reduce((a,d)=>a+oth(d),0);
+    const sum=days.reduce((a,d)=>a+(rate(d)||0),0),rest=ids.reduce((a,i)=>a+((st.rest||{})[String(i)]??0),0);
+    const short=days.filter(d=>cur(d).length<2+oth(d)).length;
+    document.getElementById('anaXTiles').innerHTML=`<div><b>${days.length}</b><span>土曜</span></div><div><b>${total}</b><span>連盟の申込数</span></div><div><b>${othAll}</b><span>他団体の申込数</span></div><div><b>${sum.toFixed(1)}</b><span>取れる見込みの日数</span></div><div><b class="${short?'ana-bad':''}" style="background:none">${short}</b><span>「2件＋他団体」に届かない日</span></div><div><b>${rest}</b><span>予備（${ids.length*lim}件中）</span></div>`;
+
+    // ① 日ごとの件数
+    let h='<thead><tr><th class="l">土曜（昼）</th><th>抽選の件数</th><th>かっこ内（重なる面）</th><th class="gs">連盟</th><th class="l">連盟の団体</th></tr></thead><tbody>';
+    days.forEach(d=>{const c=(st.counts||{})[d],c2=cur(d);
+      h+=`<tr><td class="l">${skwDay(d).replace('（土）昼','（土）')}</td><td>${c?c.all:'<span class="ana-mute">—</span>'}</td><td>${c?c.paren:'<span class="ana-mute">—</span>'}</td><td class="gs">${c2.length}</td><td class="l w">${c2.map(anaXWho).join('・')||'<span class="ana-mute">なし</span>'}</td></tr>`;});
+    document.getElementById('anaXRaw').innerHTML=h+'</tbody>';
+    document.getElementById('anaXRawNote').innerHTML='「抽選の件数」は予約サイトに出ている武道場畳・昼の申込数（連盟の分を含む）です。「かっこ内」は、武道場の床など<b>ほかの面と重なる申込</b>の数です。';
+    let t='<thead><tr><th class="l">団体</th><th class="l">申込（抽選待ち）</th><th>使った</th><th>残り</th></tr></thead><tbody>';
+    ids.forEach(i=>{const k=String(i),mine=days.filter(d=>cur(d).includes(i)),left=(st.rest||{})[k]??(lim-mine.length);
+      t+=`<tr><td class="l">${anaXWho(i)}</td><td class="l w">${mine.map(d=>skwDay(d).replace('（土）昼','')).join('、')||'<span class="ana-mute">なし</span>'}</td><td>${(st.used||{})[k]??mine.length}</td><td class="${left<=0?'ana-mute':''}">${left}</td></tr>`;});
+    t+=`</tbody><tfoot><tr><td colspan="2">計（1団体 月${lim}回まで）</td><td>${total}</td><td>${rest}</td></tr></tfoot>`;
+    document.getElementById('anaXIds').innerHTML=t;
+    document.getElementById('anaXWarn').innerHTML=(st.failed||[]).length?`<div class="ana-alert">読み取れなかった団体があります：${st.failed.map(anaXWho).join('・')}（数に入っていません）</div>`:'';
+
+    // ② 見込み
+    let r='<thead><tr><th class="l">土曜（昼）</th><th class="gs">連盟</th><th>他団体</th><th>見込み</th></tr></thead><tbody>';
+    days.forEach(d=>{const v=rate(d);r+=`<tr><td class="l">${skwDay(d).replace('（土）昼','（土）')}</td><td class="gs">${cur(d).length}</td><td>${oth(d)}</td><td class="${anaCls(v)}">${anaPct(v)}</td></tr>`;});
+    r+=`</tbody><tfoot><tr><td>計</td><td class="gs">${total}</td><td>${othAll}</td><td>取れる見込み ${sum.toFixed(1)}日</td></tr></tfoot>`;
+    document.getElementById('anaXRate').innerHTML=r;
+    document.getElementById('anaXRateNote').innerHTML='見込み＝連盟の申込数÷（連盟＋他団体）。他団体＝抽選の件数から連盟の分を引き、かっこ内の件数を足した数です。緑＝85%以上、金＝70〜85%、赤＝70%未満。寒川は％ではなく件数（下の③）で決めます。';
+
+    // ③ 2件＋他団体 に足りない分
+    document.getElementById('anaXGoalBox').style.display='none';
+    const restMap={};ids.forEach(i=>restMap[i]=(st.rest||{})[String(i)]??0);
+    let a='<thead><tr><th class="l">土曜（昼）</th><th>連盟</th><th>他団体</th><th class="gs">目標（2件＋他団体）</th><th>あと</th><th>足した後の見込み</th><th class="l">足せる団体</th><th class="l">自動処理の「足す予定」</th></tr></thead><tbody>';
+    let needAll=0,shortDays=[];
+    days.forEach(d=>{const o=cur(d).length,x=oth(d),goal=2+x,need=Math.max(0,goal-o);needAll+=need;
+      const free=ids.filter(i=>restMap[i]>0&&!cur(d).includes(i));if(need>free.length)shortDays.push(skwDay(d).replace('（土）昼',''));
+      const after=o+need?(o+need)/(o+need+x):null,plan=((st.add||{})[d]||[]);
+      a+=`<tr><td class="l">${skwDay(d).replace('（土）昼','（土）')}</td><td>${o}</td><td>${x}</td><td class="gs">${goal}</td><td class="${need?'ana-warn':'ana-ok'}">${need?'＋'+need+'件':'足りています'}</td><td class="${anaCls(after)}">${anaPct(after)}</td><td class="l w">${free.length?free.map(anaXWho).join('・'):'<span class="ana-bad" style="padding:0 4px">なし</span>'}</td><td class="l w">${plan.length?plan.map(anaXWho).join('・'):'<span class="ana-mute">なし</span>'}</td></tr>`;});
+    document.getElementById('anaXAdd').innerHTML=a+'</tbody>';
+    document.getElementById('anaXSum').innerHTML=`<div class="ana-tiles" style="margin-top:12px"><div><b>${needAll}</b><span>目標までに足す合計</span></div><div><b>${rest}</b><span>今の予備</span></div><div><b class="${needAll>rest?'ana-bad':'ana-ok'}" style="background:none">${rest-needAll}</b><span>足した後の予備</span></div></div>`
+      +(shortDays.length?`<div class="ana-alert">足せる団体が足りない日があります：${escH(shortDays.join('、'))}（同じ団体は同じ土曜に1件まで）。</div>`:'')
+      +(needAll>rest?`<div class="ana-alert">目標までに足す合計（${needAll}件）が、予備（${rest}件）を超えています。</div>`:'');
+    document.getElementById('anaXAddNote').innerHTML='寒川は各土曜を「2件＋他団体の数」にする決まりです（2026年12月7日）。「足せる団体」は、月4回に残りがあり、その土曜にまだ申し込んでいない団体です。実際に足すかは、抽選申込タブで代表が○×で決めます（14日18時まで。そのあとは23:00・23:30・23:45に自動）。';
+  }
+
+  function anaRenderH(){
+    const st=anaX.st,days=st.days||[],lim=st.limit||5,ids=st.ids||[],zen=new Set((st.zenmen||[]).map(Number));
+    const goal=parseFloat(document.getElementById('anaXGoal').value);
+    const open=days.filter(d=>(st.slot||{})[d]);
+    const cur=d=>st.current[d]||[],sp=d=>(st.others_split||{})[d]||{half:0,full:0};
+    const ch=d=>cur(d).length?anaHChance(cur(d),sp(d)):((sp(d).half||sp(d).full)?0:null);
+    const total=open.reduce((a,d)=>a+cur(d).length,0),othAll=open.reduce((a,d)=>a+(sp(d).half||0)+(sp(d).full||0),0);
+    const sum=open.reduce((a,d)=>a+(ch(d)||0),0),rest=ids.reduce((a,i)=>a+((st.rest||{})[String(i)]??0),0);
+    const low=open.filter(d=>ch(d)!=null&&ch(d)<goal-1e-9).length;
+    const tm=d=>{const s=(st.slot||{})[d];return s?{'15:00':'昼','17:00':'夕','19:00':'夜'}[s]||s:'';};
+    const dl=d=>htkDay(d).replace('（日）','（日）')+(tm(d)?' '+tm(d):'');
+    const who=k=>{const [i,f]=k.split('@');return anaXWho(i)+(f==='full'?'（全面）':'');};
+    document.getElementById('anaXTiles').innerHTML=`<div><b>${open.length}</b><span>使える日曜</span></div><div><b>${total}</b><span>連盟側の申込数</span></div><div><b>${othAll}</b><span>他団体の申込数</span></div><div><b>${sum.toFixed(1)}</b><span>取れる見込みの日数</span></div><div><b class="${low?'ana-bad':''}" style="background:none">${low}</b><span>見込み${Math.round(goal*100)}%未満の日</span></div><div><b>${rest}</b><span>残り（${ids.length*lim}件中）</span></div>`;
+
+    // ① 日ごとの件数
+    let h='<thead><tr><th class="l">日曜</th><th>他団体 1/2面</th><th>他団体 全面</th><th class="gs">連盟側 1/2面</th><th>連盟側 全面</th><th class="l">連盟側の団体</th></tr></thead><tbody>';
+    days.forEach(d=>{
+      if(!(st.slot||{})[d]){h+=`<tr><td class="l">${htkDay(d)}</td><td colspan="5" class="l ana-mute">施設が使えない日です（×・休館）</td></tr>`;return;}
+      const c=anaFace(cur(d)),o=sp(d);
+      h+=`<tr><td class="l">${dl(d)}</td><td>${o.half||0}</td><td>${o.full||0}</td><td class="gs">${c.h}</td><td>${c.f}</td><td class="l w">${cur(d).map(who).join('・')||'<span class="ana-mute">なし</span>'}</td></tr>`;});
+    document.getElementById('anaXRaw').innerHTML=h+'</tbody>';
+    document.getElementById('anaXRawNote').innerHTML='施設別の抽選申込状況の画面の件数を、1/2面と全面に分けて数えています（他団体＝全体から連盟側4団体の分を引いた数）。第1武道場は1/2面が2つで、全面は2つ分を使います。'+(st.counts_ok===false?'<br><b>今回は件数をうまく読めなかったため、他団体の数は前の値か0です。</b>':'');
+    let t='<thead><tr><th class="l">団体</th><th class="l">申込（抽選待ち）</th><th>使った</th><th>残り</th></tr></thead><tbody>';
+    ids.forEach(i=>{const k=String(i),mine=open.filter(d=>cur(d).some(x=>x.split('@')[0]===k));
+      const left=(st.rest||{})[k]??0;
+      t+=`<tr><td class="l">${anaXWho(i)}${zen.has(i)?' <span class="ana-chip k">全面</span>':''}</td><td class="l w">${mine.map(d=>{const n=cur(d).filter(x=>x.split('@')[0]===k).length;return htkDay(d).replace('（日）','')+(n>1?`×${n}`:'');}).join('、')||'<span class="ana-mute">なし</span>'}</td><td>${(st.used||{})[k]??0}</td><td class="${left<=0?'ana-mute':''}">${left}</td></tr>`;});
+    t+=`</tbody><tfoot><tr><td colspan="2">計（1団体 月${lim}件まで・全施設合計）</td><td>${ids.reduce((a,i)=>a+((st.used||{})[String(i)]??0),0)}</td><td>${rest}</td></tr></tfoot>`;
+    document.getElementById('anaXIds').innerHTML=t;
+    document.getElementById('anaXWarn').innerHTML=(st.failed||[]).length?`<div class="ana-alert">読み取れなかった団体があります：${st.failed.map(anaXWho).join('・')}（数に入っていません）</div>`:'';
+
+    // ② 見込み
+    let r='<thead><tr><th class="l">日曜</th><th class="gs">連盟側</th><th>他団体</th><th>見込み</th></tr></thead><tbody>';
+    open.forEach(d=>{const c=anaFace(cur(d)),o=sp(d),v=ch(d);
+      r+=`<tr><td class="l">${dl(d)}</td><td class="gs">${c.h}${c.f?`＋全面${c.f}`:''}</td><td>${(o.half||0)}${o.full?`＋全面${o.full}`:''}</td><td class="${anaXCls(v,goal)}">${anaPct(v)}</td></tr>`;});
+    r+=`</tbody><tfoot><tr><td>計</td><td class="gs">${total}</td><td>${othAll}</td><td>取れる見込み ${sum.toFixed(1)}日</td></tr></tfoot>`;
+    document.getElementById('anaXRate').innerHTML=r;
+    document.getElementById('anaXRateNote').innerHTML=`見込みは、連盟側と他団体の申込（1/2面・全面）をくじのように1列に並べ、前から順に1/2面は空きが1つあれば当たり、全面は2つとも空いていれば当たり、として連盟側のどれかが当たる確率です（抽選の本当の順番は分からないので目安）。緑＝${Math.round(goal*100)}%以上、金＝70%〜${Math.round(goal*100)}%、赤＝70%未満。`;
+
+    // ③ 見込みがいちばん上がる申込を、見込みの低い日から1件ずつ足す（hiratsuka_flow.py の compete_adds と同じ考え方）
+    document.getElementById('anaXGoalBox').style.display='';
+    const restMap={};ids.forEach(i=>restMap[i]=(st.rest||{})[String(i)]??0);
+    const now={},adds={};open.forEach(d=>now[d]=cur(d).slice());
+    for(let guard=0;guard<200;guard++){
+      const lowDays=open.map(d=>[anaHChance(now[d],sp(d)),d]).filter(([p])=>p<goal-1e-9).sort((a,b)=>a[0]-b[0]);
+      let picked=false;
+      for(const [p0,d] of lowDays){
+        let best=null;
+        ids.forEach(i=>{if(restMap[i]<=0)return;const k=`${i}@${zen.has(i)?'full':'half'}`;
+          if(now[d].filter(x=>x===k).length>=2)return;
+          const p1=anaHChance(now[d].concat([k]),sp(d));if(p1<=p0+1e-9)return;
+          const c=[-p1,zen.has(i)?1:0,-restMap[i],i,k];
+          const less=(x,y)=>{for(let j=0;j<4;j++){if(Math.abs(x[j]-y[j])>1e-12)return x[j]<y[j];}return false;};
+          if(!best||less(c,best))best=c;});
+        if(best){const i=best[3],k=best[4];now[d].push(k);(adds[d]=adds[d]||[]).push(k);restMap[i]--;picked=true;break;}
+      }
+      if(!picked)break;
+    }
+    let a=`<thead><tr><th class="l">日曜</th><th>今の見込み</th><th class="gs l">${Math.round(goal*100)}%に近づける足し方</th><th>足した後</th><th class="l">自動処理の「足す予定」</th></tr></thead><tbody>`;
+    let needAll=0,still=[];
+    open.forEach(d=>{const v=ch(d),ad=adds[d]||[],after=ad.length?anaHChance(now[d],sp(d)):v;needAll+=ad.length;
+      if(after!=null&&after<goal-1e-9)still.push(htkDay(d).replace('（日）',''));
+      const plan=(st.add||{})[d]||[];
+      a+=`<tr><td class="l">${dl(d)}</td><td class="${anaXCls(v,goal)}">${anaPct(v)}</td><td class="gs l w">${ad.length?'＋'+ad.map(who).join('・'):(v!=null&&v<goal-1e-9?'<span class="ana-bad" style="padding:0 4px">足せる団体がありません</span>':'足りています')}</td><td class="${anaXCls(after,goal)}">${anaPct(after)}</td><td class="l w">${plan.length?plan.map(who).join('・'):'<span class="ana-mute">なし</span>'}</td></tr>`;});
+    if(!open.length)a+='<tr><td colspan="5" class="l">この月は使える日曜がありません。</td></tr>';
+    document.getElementById('anaXAdd').innerHTML=a+'</tbody>';
+    document.getElementById('anaXSum').innerHTML=`<div class="ana-tiles" style="margin-top:12px"><div><b>${needAll}</b><span>目標までに足す合計</span></div><div><b>${rest}</b><span>今の残り</span></div><div><b class="${needAll>rest?'ana-bad':'ana-ok'}" style="background:none">${rest-needAll}</b><span>足した後の残り</span></div></div>`
+      +(still.length?`<div class="ana-alert">残りを使っても目標に届かない日があります：${escH(still.join('、'))}。</div>`:'');
+    document.getElementById('anaXAddNote').innerHTML='足し方は、見込みの低い日から、見込みがいちばん上がる申込（1/2面の団体の2件目か、相模合気道連盟の全面の2件目。同じなら1/2面・残りの多い団体）を1件ずつ選んでいます。同じ団体の同じ枠は2件まで。実際に足すかは、抽選申込タブで代表が○×で決めます（最後の日の18時まで。そのあとは21:30・22:30に自動）。';
+  }
 
   window.anaCsv=function(){
     if(!ana)return;
