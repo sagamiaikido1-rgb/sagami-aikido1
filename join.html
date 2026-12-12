@@ -772,35 +772,50 @@
     btn.disabled = true;
     btn.textContent = '送信中...';
 
-    let savedOk = false;
-    let emailParams = null;
+    // ── 2026-12-12 変更 ──
+    // 通知メール(EmailJS)を「先に」送り、その結果(mailStatus)を問い合わせと一緒に保存する。
+    // これで、通知が届かなかった問い合わせは管理画面に「⚠ 通知未送信」と表示される。
+    // メールが失敗しても、問い合わせの保存と完了表示は必ず行う。
+    let docData, emailParams;
+    if(type === 'visit'){
+      const dojo = document.getElementById('cfDojo').value;
+      const times = Array.from(document.querySelectorAll('input[name="cfTime"]:checked')).map(el => el.value);
+      const hasChild = document.getElementById('cfHasChild').value;
+      const childAge = document.getElementById('cfChildAge').value.trim();
+      const dateNote = document.getElementById('cfDate').value.trim();
 
+      const visitMessage = `【見学・体験のお申し込み】\n希望道場：${dojo}\n希望時間帯：${times.join('、') || '未選択'}\nお子様の参加：${hasChild}${childAge ? '（'+childAge+'）' : ''}\n希望日・ご要望：${dateNote || 'なし'}`;
+
+      docData = { name, phone, email, message: visitMessage, status: 'unread', isImportant: false };
+      emailParams = { name, email, phone, message: visitMessage };
+    }else{
+      const message = document.getElementById('cfMessage').value.trim();
+      docData = { name, email, message, status: 'unread', isImportant: false };
+      if(phone) docData.phone = phone;
+      emailParams = { name, email, phone: phone || '(未入力)', message };
+    }
+
+    // ① 通知メール（最大10秒待つ）
+    let mailStatus = 'sent', mailError = '';
     try{
-      if(type === 'visit'){
-        const dojo = document.getElementById('cfDojo').value;
-        const times = Array.from(document.querySelectorAll('input[name="cfTime"]:checked')).map(el => el.value);
-        const hasChild = document.getElementById('cfHasChild').value;
-        const childAge = document.getElementById('cfChildAge').value.trim();
-        const dateNote = document.getElementById('cfDate').value.trim();
+      if(typeof emailjs === 'undefined') throw new Error('EmailJSが読み込まれていません');
+      await Promise.race([
+        emailjs.send('service_6z0olk2', 'template_0uzk82d', emailParams, '84sAZfRjazDCwh_mP'),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('タイムアウト(10秒)')), 10000))
+      ]);
+    }catch(mailErr){
+      mailStatus = 'failed';
+      mailError = String((mailErr && (mailErr.text || mailErr.message)) || mailErr).slice(0, 200);
+      console.error('通知メール送信に失敗:', mailErr);
+    }
 
-        const visitMessage = `【見学・体験のお申し込み】\n希望道場：${dojo}\n希望時間帯：${times.join('、') || '未選択'}\nお子様の参加：${hasChild}${childAge ? '（'+childAge+'）' : ''}\n希望日・ご要望：${dateNote || 'なし'}`;
-
-        const data = {
-          name, phone, email, message: visitMessage,
-          createdAt: serverTimestamp(), status: 'unread', isImportant: false
-        };
-
-        await addDoc(collection(db, 'contacts'), data);
-        savedOk = true;
-        emailParams = { name, email, phone, message: visitMessage };
-      }else{
-        const message = document.getElementById('cfMessage').value.trim();
-        const data = { name, email, message, createdAt: serverTimestamp(), status: 'unread', isImportant: false };
-        if(phone) data.phone = phone;
-
-        await addDoc(collection(db, 'contacts'), data);
-        savedOk = true;
-        emailParams = { name, email, phone: phone || '(未入力)', message };
+    // ② 管理画面へ保存（mailStatus 付き）。万一 Firestore のルールで弾かれたら、従来の形で保存し直す
+    try{
+      try{
+        await addDoc(collection(db, 'contacts'), { ...docData, mailStatus, mailError, createdAt: serverTimestamp() });
+      }catch(firstErr){
+        console.warn('mailStatus付きの保存に失敗。従来の形で保存し直します:', firstErr);
+        await addDoc(collection(db, 'contacts'), { ...docData, createdAt: serverTimestamp() });
       }
     }catch(err){
       // 管理画面への保存自体が失敗した場合のみ、ここに到達する
@@ -812,16 +827,7 @@
       return;
     }
 
-    // 保存が成功していれば、必ず成功表示にする。
-    // メール通知は付加的な処理であり、失敗しても申し込み自体は完了しているため、
-    // 画面上のエラーには一切反映しない。
-    if(savedOk){
-      showCfSuccess(type);
-      if(emailParams){
-        emailjs.send('service_6z0olk2', 'template_0uzk82d', emailParams, '84sAZfRjazDCwh_mP')
-          .catch(mailErr => console.error('通知メール送信に失敗:', mailErr));
-      }
-    }
+    showCfSuccess(type);
   });
 
   function showCfSuccess(type){

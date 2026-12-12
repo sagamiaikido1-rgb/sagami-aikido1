@@ -164,6 +164,8 @@
     .contact-name{font-size:14px;font-weight:700;color:var(--navy);}
     .contact-star{background:none;border:none;font-size:16px;cursor:pointer;padding:0 2px;line-height:1;}
     .contact-meta{font-size:11px;color:var(--text2);margin-top:3px;}
+    .contact-mailng{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px;background:#dc2626;color:#fff;}
+    .contact-mailok{display:inline-block;font-size:11px;color:var(--text2);margin-left:6px;}
     .contact-badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px;}
     .status-unread .contact-badge{background:#fee2e2;color:#991b1b;}
     .status-in_progress .contact-badge{background:#fef3c7;color:#92400e;}
@@ -316,7 +318,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-08</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-12</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -2645,6 +2647,8 @@
           <div>
             <span class="contact-name">${escH(c.name)}</span>
             <span class="contact-badge">${STATUS_LABEL[status]||status}</span>
+            ${c.mailStatus==='failed'?`<span class="contact-mailng" title="${escH(c.mailError||'')}">⚠ 通知メール未送信</span>`:''}
+            ${c.mailStatus==='sent'?'<span class="contact-mailok">✉ 通知済み</span>':''}
             <div class="contact-meta">${fmtContactDate(c.createdAt)}　${escH(c.email)}${c.phone?'　'+escH(c.phone):''}</div>
           </div>
           <button class="contact-star" onclick="toggleContactImportant('${c.id}')" title="重要マーク">${c.isImportant?'⭐':'☆'}</button>
