@@ -868,7 +868,7 @@
         <table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.6;margin-bottom:12px;">
           <tr style="background:#1a1a2e;color:#fff;"><th style="padding:7px 8px;text-align:left;width:18%;"></th><th style="padding:7px 8px;text-align:left;">寒川（武道場畳・土曜昼）</th><th style="padding:7px 8px;text-align:left;">平塚（第1武道場・日曜昼）</th></tr>
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">申込期間</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">2か月前の1日5時〜14日 23:59</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">2か月前の1日〜月末（予約サイトは6〜23時）</td></tr>
-          <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">初め</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">代表が確定 → 各土曜に2件ずつ申し込む</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">代表が確定 → 各日曜に2件（相模合気道連盟の全面＋ほかの3団体が交代で1/2面1件）</td></tr>
+          <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">初め</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">代表が確定 → 各土曜に2件ずつ申し込む</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">代表が確定 → 各日曜に2件（相模合気道連盟の全面＋ほかの3団体が交代で1/2面1件）。残りは足す分として持っておく</td></tr>
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">期間中</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">毎日20:35ごろ読み直す。他団体が入った日に「足す予定」を出してメール</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">毎日読み直す。見込みが95%を下回った日に「足す予定」を出してメール</td></tr>
           <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">代表が行うこと</td><td style="padding:7px 8px;border-bottom:1px solid #eee;" colspan="2">足す日は○、足さない日は×を付けて「確定する」（<b>最後の日の18時まで</b>）</td></tr>
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">最後の日</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">14日 9時・15時にも読み直す。23:00に予備を2件残して、他団体が入っている日にだけ見込みの低い日から足し、23:30・23:45に新しく入った他団体の数だけ足す（他団体がいない日は2件のまま）</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">月末 21:30・22:30に、決めなかった分と新しく入った他団体の分を足す</td></tr>
@@ -1949,7 +1949,7 @@
     document.getElementById('htkHead').innerHTML=
       `<div class="sp-title">${m}月分 平塚 抽選申込</div>`
       +`<div class="sp-sub">最後に申し込める日 ${escH(htkDay(st.last_day).replace('（日）',''))}（予約サイトは6〜23時。第4月曜・年末年始は使えません）・申込済み${nNow}件・残り${nRest}件（1団体 月5件まで）</div>`
-      +`<div class="sp-sub">件数は ${escH(st.at)} 時点です。相模合気道連盟は毎週全面、ほかの団体は1/2面を日曜ごとに1件ずつ交代で申し込みます（毎週2件。目立たないように）。足すときも1つの日曜は4件までです。</div>`
+      +`<div class="sp-sub">件数は ${escH(st.at)} 時点です。相模合気道連盟は毎週全面、ほかの団体は1/2面を日曜ごとに1件ずつ交代で申し込みます（まずは毎週2件）。残りの回数は、他団体が入ったときに足す分として持っておきます。足すときも1つの日曜は4件までで、他団体が入らなければ最後まで足しません。</div>`
       +`<div class="sp-sub">見込みは、1/2面2つ（全面は2つ分）に対する申込の組み合わせから計算した目安です。${st.target||95}%を下回った日には、見込みがいちばん上がる申込を「足す予定」に出します。<b>最後の日の18時まで</b>に○×を付けて確定してください。決めなかった分は、その日の21:30・22:30に自動で足します。</div>`
       +(htkLocked()?'<div class="sp-warn">最後の日の18時を過ぎたため、ここからは自動で足します（21:30・22:30）。確定はできません。</div>':'');
     let h='';
