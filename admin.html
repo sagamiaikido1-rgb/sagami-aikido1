@@ -468,7 +468,7 @@
           <div class="ana-tiles" id="anaTiles"></div>
           <h4 style="font-size:15px;margin:16px 0 4px">稽古枠ごとの件数（市のサイトの表示）</h4>
           <div class="ana-wrap"><table class="ana-t" id="anaRaw"></table></div>
-          <p class="ana-note">「抽選(n)」は市のサイトに出ている申込数です。柔剣道場の数は、その時間帯の全部（柔道場・柔剣道場・剣道場）の申込を含みます。</p>
+          <p class="ana-note">「抽選(n)」は市のサイトに出ている申込数です。柔道場の数は「柔道場＋柔剣道場」の申込、柔剣道場の数は「柔道場＋柔剣道場＋剣道場」の申込です（柔剣道場の申込は柔道場・剣道場の両方の枠に入る。2026-12-12 体育館に確認）。他団体は、連盟が柔道場に申し込んでいる枠は柔道場の数、柔剣道場に申し込んでいる枠は柔剣道場の数から数えます。</p>
           <h4 style="font-size:15px;margin:16px 0 4px">ID別の申込</h4>
           <div class="ana-wrap"><table class="ana-t" id="anaIds"></table></div>
           <div id="anaWarn"></div>
@@ -841,7 +841,7 @@
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">3</div>
-            <div style="font-size:14px;line-height:1.7;">日曜朝は「柔」「柔剣」を選べます（15日18:30まで）。日曜朝の他団体は、柔道場・柔剣道場・剣道場への申込をすべて数えます</div>
+            <div style="font-size:14px;line-height:1.7;">日曜朝は「柔」「柔剣」を選べます（15日18:30まで）。柔道場で申し込む日は、柔道場と柔剣道場への申込を他団体に数えます（剣道場だけの申込とはぶつからない）。柔剣道場で申し込む日は、剣道場への申込も数えます</div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">4</div>
@@ -851,7 +851,7 @@
         <div style="font-size:13px;background:#f8f8f8;border-radius:6px;padding:10px 14px;margin-top:12px;line-height:1.9;">
           <b>決まり（2026年11月19日に決定、12月6日・9日に一部変更）</b><br>
           ・1日の案は各枠6件。日曜朝が「×」の日は、日曜夜（柔道場）に1件だけ<br>
-          ・見込み＝連盟の件数÷（連盟＋他団体）。日曜朝の他団体は柔剣道場の画面の数（柔道・柔剣・剣道すべて）で数える<br>・見込みの目安は80%（届かなくてもよい）。1つの日に入れる連盟の申込は9件まで（柔道場＋柔剣道場）<br>・2〜14日はお知らせだけ。15日18:30までに代表が足す件数を決める。予備を使い切ることはしない<br>・15日18時すぎより他団体が増えた日は、締切前（21:30・22:30・23:10）に9件まで自動で足す<br>
+          ・見込み＝連盟の件数÷（連盟＋他団体）。他団体は、柔道場で申し込む日は柔道場の表の数（柔道場＋柔剣道場の申込）、柔剣道場で申し込む日は柔剣道場の表の数（剣道場も含む）で数える<br>・見込みの目安は80%（届かなくてもよい）。1つの日に入れる連盟の申込は9件まで（柔道場＋柔剣道場）<br>・2〜14日はお知らせだけ。15日18:30までに代表が足す件数を決める。予備を使い切ることはしない<br>・15日18時すぎより他団体が増えた日は、締切前（21:30・22:30・23:10）に9件まで自動で足す<br>
           ・IDは登録の新しい順に使う（17・18→15・16→6・7・8・12・14→9〜11→1〜5・13）<br>
           ・総合体育館で1IDあたり4件まで（18IDで最大72件）。同じIDは同じ日に1件まで<br>
           ・取消は、申込済みの日曜朝を柔剣道場に切り替えるときだけ
@@ -1663,7 +1663,7 @@
   function aplOO(s){
     const d=apl.dec[s.g],c=aplCur(s.g),r=aplRow(s.g),ck=apl.st.check;
     if(r&&r.room!==d.room){const cn=(ck&&ck.counts)||{},all=c.judo.length+c.kenjo.length;
-      const n=cn[s.g+' 柔剣']??cn[s.g]??0;return {ours:all,others:Math.max(n-all,0),moved:true};}   // 2026-12-06: 日曜朝はどちらの部屋でも柔剣道場の画面の数で数える
+      const n=(d.room==='kenjo'?(cn[s.g+' 柔剣']??cn[s.g]):(cn[s.g]??cn[s.g+' 柔剣']))??0;return {ours:all,others:Math.max(n-all,0),moved:true};}   // 2026-12-12: 柔道場は柔道場の表(柔道＋柔剣)、柔剣道場は柔剣道場の表(剣道も含む)で数える
     if(r)return {ours:r.ours,others:r.others};
     return null;
   }
