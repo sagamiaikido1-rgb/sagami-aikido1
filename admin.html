@@ -868,11 +868,11 @@
         <table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.6;margin-bottom:12px;">
           <tr style="background:#1a1a2e;color:#fff;"><th style="padding:7px 8px;text-align:left;width:18%;"></th><th style="padding:7px 8px;text-align:left;">寒川（武道場畳・土曜昼）</th><th style="padding:7px 8px;text-align:left;">平塚（第1武道場・日曜昼）</th></tr>
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">申込期間</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">2か月前の1日5時〜14日 23:59</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">2か月前の1日〜月末（予約サイトは6〜23時）</td></tr>
-          <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">初め</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">代表が確定 → 各土曜に2件ずつ申し込む</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">代表が確定 → 各日曜に4団体が1件ずつ申し込む</td></tr>
+          <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">初め</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">代表が確定 → 各土曜に2件ずつ申し込む</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">代表が確定 → 各日曜に2件（相模合気道連盟の全面＋ほかの3団体が交代で1/2面1件）</td></tr>
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">期間中</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">毎日20:35ごろ読み直す。他団体が入った日に「足す予定」を出してメール</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">毎日読み直す。見込みが95%を下回った日に「足す予定」を出してメール</td></tr>
           <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">代表が行うこと</td><td style="padding:7px 8px;border-bottom:1px solid #eee;" colspan="2">足す日は○、足さない日は×を付けて「確定する」（<b>最後の日の18時まで</b>）</td></tr>
-          <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">最後の日</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">14日 9時・15時にも読み直す。23:00に予備を2件残して見込みの低い日から配り、23:30・23:45に新しく入った他団体の数だけ足す</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">月末 21:30・22:30に、決めなかった分と新しく入った他団体の分を足す</td></tr>
-          <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">目標</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">各土曜「2件＋他団体の数」</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">見込み95%（1/2面2つ・全面は2つ分で計算）</td></tr>
+          <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">最後の日</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">14日 9時・15時にも読み直す。23:00に予備を2件残して、他団体が入っている日にだけ見込みの低い日から足し、23:30・23:45に新しく入った他団体の数だけ足す（他団体がいない日は2件のまま）</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">月末 21:30・22:30に、決めなかった分と新しく入った他団体の分を足す</td></tr>
+          <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">目標</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">各土曜「2件＋他団体の数」。<b>1つの土曜は4件まで</b></td><td style="padding:7px 8px;border-bottom:1px solid #eee;">見込み95%（1/2面2つ・全面は2つ分で計算）。<b>1つの日曜は4件まで</b></td></tr>
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">上限</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">1団体 月4回</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">1団体 月5件・同じ枠は2件まで</td></tr>
         </table>
         <div style="font-size:13px;background:#f8f8f8;border-radius:6px;padding:10px 14px;line-height:1.9;">
@@ -1838,7 +1838,7 @@
       `<div class="sp-title">${m}月分 寒川 抽選申込</div>`
       +`<div class="sp-sub">締切 ${sm}/14 23:59・申込済み${nNow}件・予備${nRest}件（1団体 月4回まで）</div>`
       +`<div class="sp-sub">件数は ${escH(st.at)} 時点です（期間中は毎日20:35ごろ、14日は9時・15時にも読み直します）</div>`
-      +(skwLocked()?'':`<div class="sp-note" style="background:#eef5fd;border-left:4px solid #378ADD;padding:8px 12px;border-radius:6px;margin-top:6px;font-size:15px;line-height:1.7">他団体の申込が入った日には「足す予定」が出ます。<b>${sm}月14日18時までに</b>、足す日は○、足さない日は×を付けて「確定する」を押してください。決めなかった分は、14日23時に自動で足します。</div>`)
+      +(skwLocked()?'':`<div class="sp-note" style="background:#eef5fd;border-left:4px solid #378ADD;padding:8px 12px;border-radius:6px;margin-top:6px;font-size:15px;line-height:1.7">他団体の申込が入った日には「足す予定」が出ます。<b>${sm}月14日18時までに</b>、足す日は○、足さない日は×を付けて「確定する」を押してください。決めなかった分は、14日23時に自動で足します。1つの土曜は4件までです。</div>`)
       +(skwLocked()?'<div class="sp-warn">14日18時を過ぎたため、ここからは自動で足します（23:00・23:30・23:45）。確定はできません。</div>':'');
     let h='';
     st.days.forEach(d=>{
@@ -1908,7 +1908,7 @@
 
   // ── 抽選申込（平塚・総合体育館 第1武道場・日曜）2026-12-02 追加 ──
   // 自動処理(hiratsuka_flow.py)が plan/hiratsuka_flow_YYYY-MM.json に、日曜ごとの時間・予定・今の申込・他団体の数を置く。
-  // 申込は「ID番号@面」(half=1/2面、full=全面)。相模合気道連盟は全面。同じ枠に同じ団体2件まで。
+  // 申込は「ID番号@面」(half=1/2面、full=全面)。相模合気道連盟は全面、ほかは1/2面を交代で1件(毎週2件。2026-12-12)。同じ枠に同じ団体2件まで、1日4件まで。
   // 確定 → lottery_requests/hiratsuka_{年月} の days = {日付: {ok, items}} → 1時間以内に足りない分を申し込む（6〜23時）。
   // 期間中は毎日読み直し、他団体が入れば「足す予定」を出してメールで知らせる。最後に使える日の21:30・22:30は自動で足す。
   let htk=null;
@@ -1949,7 +1949,7 @@
     document.getElementById('htkHead').innerHTML=
       `<div class="sp-title">${m}月分 平塚 抽選申込</div>`
       +`<div class="sp-sub">最後に申し込める日 ${escH(htkDay(st.last_day).replace('（日）',''))}（予約サイトは6〜23時。第4月曜・年末年始は使えません）・申込済み${nNow}件・残り${nRest}件（1団体 月5件まで）</div>`
-      +`<div class="sp-sub">件数は ${escH(st.at)} 時点です。相模合気道連盟は全面、ほかの団体は1/2面で申し込みます。</div>`
+      +`<div class="sp-sub">件数は ${escH(st.at)} 時点です。相模合気道連盟は毎週全面、ほかの団体は1/2面を日曜ごとに1件ずつ交代で申し込みます（毎週2件。目立たないように）。足すときも1つの日曜は4件までです。</div>`
       +`<div class="sp-sub">見込みは、1/2面2つ（全面は2つ分）に対する申込の組み合わせから計算した目安です。${st.target||95}%を下回った日には、見込みがいちばん上がる申込を「足す予定」に出します。<b>最後の日の18時まで</b>に○×を付けて確定してください。決めなかった分は、その日の21:30・22:30に自動で足します。</div>`
       +(htkLocked()?'<div class="sp-warn">最後の日の18時を過ぎたため、ここからは自動で足します（21:30・22:30）。確定はできません。</div>':'');
     let h='';
@@ -2405,9 +2405,9 @@
     // ③ 2件＋他団体 に足りない分
     document.getElementById('anaXGoalBox').style.display='none';
     const restMap={};ids.forEach(i=>restMap[i]=(st.rest||{})[String(i)]??0);
-    let a='<thead><tr><th class="l">土曜（昼）</th><th>連盟</th><th>他団体</th><th class="gs">目標（2件＋他団体）</th><th>あと</th><th>足した後の見込み</th><th class="l">足せる団体</th><th class="l">自動処理の「足す予定」</th></tr></thead><tbody>';
+    let a='<thead><tr><th class="l">土曜（昼）</th><th>連盟</th><th>他団体</th><th class="gs">目標（2件＋他団体・4件まで）</th><th>あと</th><th>足した後の見込み</th><th class="l">足せる団体</th><th class="l">自動処理の「足す予定」</th></tr></thead><tbody>';
     let needAll=0,shortDays=[];
-    days.forEach(d=>{const o=cur(d).length,x=oth(d),goal=2+x,need=Math.max(0,goal-o);needAll+=need;
+    days.forEach(d=>{const o=cur(d).length,x=oth(d),goal=Math.min(2+x,4),need=Math.max(0,goal-o);   // 1つの土曜は4件まで（2026-12-12）needAll+=need;
       const free=ids.filter(i=>restMap[i]>0&&!cur(d).includes(i));if(need>free.length)shortDays.push(skwDay(d).replace('（土）昼',''));
       const after=o+need?(o+need)/(o+need+x):null,plan=((st.add||{})[d]||[]);
       a+=`<tr><td class="l">${skwDay(d).replace('（土）昼','（土）')}</td><td>${o}</td><td>${x}</td><td class="gs">${goal}</td><td class="${need?'ana-warn':'ana-ok'}">${need?'＋'+need+'件':'足りています'}</td><td class="${anaCls(after)}">${anaPct(after)}</td><td class="l w">${free.length?free.map(anaXWho).join('・'):'<span class="ana-bad" style="padding:0 4px">なし</span>'}</td><td class="l w">${plan.length?plan.map(anaXWho).join('・'):'<span class="ana-mute">なし</span>'}</td></tr>`;});
@@ -2415,7 +2415,7 @@
     document.getElementById('anaXSum').innerHTML=`<div class="ana-tiles" style="margin-top:12px"><div><b>${needAll}</b><span>目標までに足す合計</span></div><div><b>${rest}</b><span>今の予備</span></div><div><b class="${needAll>rest?'ana-bad':'ana-ok'}" style="background:none">${rest-needAll}</b><span>足した後の予備</span></div></div>`
       +(shortDays.length?`<div class="ana-alert">足せる団体が足りない日があります：${escH(shortDays.join('、'))}（同じ団体は同じ土曜に1件まで）。</div>`:'')
       +(needAll>rest?`<div class="ana-alert">目標までに足す合計（${needAll}件）が、予備（${rest}件）を超えています。</div>`:'');
-    document.getElementById('anaXAddNote').innerHTML='寒川は各土曜を「2件＋他団体の数」にする決まりです（2026年12月7日）。「足せる団体」は、月4回に残りがあり、その土曜にまだ申し込んでいない団体です。実際に足すかは、抽選申込タブで代表が○×で決めます（14日18時まで。そのあとは23:00・23:30・23:45に自動）。';
+    document.getElementById('anaXAddNote').innerHTML='寒川は各土曜を「2件＋他団体の数」にする決まりです（2026年12月7日）。1つの土曜は4件までです（2026年12月12日）。「足せる団体」は、月4回に残りがあり、その土曜にまだ申し込んでいない団体です。実際に足すかは、抽選申込タブで代表が○×で決めます（14日18時まで。そのあとは23:00・23:30・23:45に自動）。';
   }
 
   function anaRenderH(){
