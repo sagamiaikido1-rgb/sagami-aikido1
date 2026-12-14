@@ -1847,12 +1847,15 @@
       const ok=skw.dec[d],cur=st.current[d]||[],oth=(st.others||{})[d]||0,add=(st.add&&st.add[d])||[];
       const ours=cur.length,pct=ours+oth?Math.round(ours/(ours+oth)*100):100;
       const line1=ours?`連盟${ours}・他団体${oth} → 見込み${pct}%`:(oth?`まだ申し込んでいません・他団体${oth}`:'まだ申し込んでいません');
+      // 4件まで増やしたときの見込み(2026-12-14)
+      const more=[];for(let n=Math.max(ours,1)+(ours?1:0);n<=4;n++)more.push(`${n}件で${Math.round(n/(n+oth)*100)}%`);
+      const line2=more.length?`<div class="sp-line" style="font-size:14px;color:var(--text2)">増やすと：${more.join('・')}（1つの土曜は4件まで）</div>`:'';
       const plan=[...new Set([...(st.plan[d]||[]),...cur])];
       const ids=(plan.length?plan.map(i=>skwWho(i)+(cur.includes(i)?'（済）':'')).join('・'):'なし')
         +(add.length?`<br>足す予定（${add.map(skwWho).join('・')}）`:'');
       h+=`<div class="sp-day ${add.length?'low':''} ${ok?'':'no'}">
         <div class="sp-top"><div class="sp-name">${skwDay(d)}</div></div>
-        <div class="sp-line">${line1}</div>
+        <div class="sp-line">${line1}</div>${line2}
         <div class="sp-bottom"><div class="sp-ids">${ids}</div>
           <div class="sp-ox"><button class="${ok?'on-o':''}" onclick="skwOx('${d}',true)">○</button><button class="${ok?'':'on-x'}" onclick="skwOx('${d}',false)">×</button></div></div>
       </div>`;
