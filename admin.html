@@ -2385,11 +2385,11 @@
     document.getElementById('anaXTiles').innerHTML=`<div><b>${days.length}</b><span>土曜</span></div><div><b>${total}</b><span>連盟の申込数</span></div><div><b>${othAll}</b><span>他団体の申込数</span></div><div><b>${sum.toFixed(1)}</b><span>取れる見込みの日数</span></div><div><b class="${short?'ana-bad':''}" style="background:none">${short}</b><span>「2件＋他団体」に届かない日</span></div><div><b>${rest}</b><span>予備（${ids.length*lim}件中）</span></div>`;
 
     // ① 日ごとの件数
-    let h='<thead><tr><th class="l">土曜（昼）</th><th>抽選の件数</th><th>かっこ内（重なる面）</th><th class="gs">連盟</th><th class="l">連盟の団体</th></tr></thead><tbody>';
+    let h='<thead><tr><th class="l">土曜（昼）</th><th>畳の件数</th><th>床＋畳の件数</th><th class="gs">連盟</th><th class="l">連盟の団体</th></tr></thead><tbody>';
     days.forEach(d=>{const c=(st.counts||{})[d],c2=cur(d);
-      h+=`<tr><td class="l">${skwDay(d).replace('（土）昼','（土）')}</td><td>${c?c.all:'<span class="ana-mute">—</span>'}</td><td>${c?c.paren:'<span class="ana-mute">—</span>'}</td><td class="gs">${c2.length}</td><td class="l w">${c2.map(anaXWho).join('・')||'<span class="ana-mute">なし</span>'}</td></tr>`;});
+      h+=`<tr><td class="l">${skwDay(d).replace('（土）昼','（土）')}</td><td>${c?c.all:'<span class="ana-mute">—</span>'}</td><td>${c&&c.both!=null?c.both:'<span class="ana-mute">—</span>'}</td><td class="gs">${c2.length}</td><td class="l w">${c2.map(anaXWho).join('・')||'<span class="ana-mute">なし</span>'}</td></tr>`;});
     document.getElementById('anaXRaw').innerHTML=h+'</tbody>';
-    document.getElementById('anaXRawNote').innerHTML='「抽選の件数」は予約サイトに出ている武道場畳・昼の申込数（連盟の分を含む）です。「かっこ内」は、武道場の床など<b>ほかの面と重なる申込</b>の数です。';
+    document.getElementById('anaXRawNote').innerHTML='「畳の件数」は予約サイトに出ている武道場畳・昼の申込数（連盟の分を含む）です。「床＋畳の件数」は武道場床＋畳への申込数で、<b>畳も使うのでぶつかります</b>（寒川は部屋ごとに別々に表示されます。床だけの申込はぶつかりません）。';
     let t='<thead><tr><th class="l">団体</th><th class="l">申込（抽選待ち）</th><th>使った</th><th>残り</th></tr></thead><tbody>';
     ids.forEach(i=>{const k=String(i),mine=days.filter(d=>cur(d).includes(i)),left=(st.rest||{})[k]??(lim-mine.length);
       t+=`<tr><td class="l">${anaXWho(i)}</td><td class="l w">${mine.map(d=>skwDay(d).replace('（土）昼','')).join('、')||'<span class="ana-mute">なし</span>'}</td><td>${(st.used||{})[k]??mine.length}</td><td class="${left<=0?'ana-mute':''}">${left}</td></tr>`;});
@@ -2402,7 +2402,7 @@
     days.forEach(d=>{const v=rate(d);r+=`<tr><td class="l">${skwDay(d).replace('（土）昼','（土）')}</td><td class="gs">${cur(d).length}</td><td>${oth(d)}</td><td class="${anaCls(v)}">${anaPct(v)}</td></tr>`;});
     r+=`</tbody><tfoot><tr><td>計</td><td class="gs">${total}</td><td>${othAll}</td><td>取れる見込み ${sum.toFixed(1)}日</td></tr></tfoot>`;
     document.getElementById('anaXRate').innerHTML=r;
-    document.getElementById('anaXRateNote').innerHTML='見込み＝連盟の申込数÷（連盟＋他団体）。他団体＝抽選の件数から連盟の分を引き、かっこ内の件数を足した数です。緑＝85%以上、金＝70〜85%、赤＝70%未満。寒川は％ではなく件数（下の③）で決めます。';
+    document.getElementById('anaXRateNote').innerHTML='見込み＝連盟の申込数÷（連盟＋他団体）。他団体＝畳の件数から連盟の分を引き、床＋畳の件数を足した数です。緑＝85%以上、金＝70〜85%、赤＝70%未満。寒川は％ではなく件数（下の③）で決めます。';
 
     // ③ 2件＋他団体 に足りない分
     document.getElementById('anaXGoalBox').style.display='none';
