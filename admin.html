@@ -272,6 +272,7 @@
     .ana-chip.n{background:#f6ecd6;color:#8a6414;} .ana-chip.x{background:#fee2e2;color:#b91c1c;}
     .ana-ok{color:#137a5a;font-weight:700;} .ana-warn{background:#fdf1d8;color:#8a6414;font-weight:700;} .ana-bad{background:#fee2e2;color:#b91c1c;font-weight:700;}
     .ana-mute{color:var(--text2);}
+    .ana-s th,.ana-s td{padding:7px 4px;vertical-align:middle;} .ana-s th{font-size:12px;} .ana-s td{font-size:15px;} .ana-s td.l{font-size:13px;} .ana-s td.m{font-size:20px;font-weight:700;background:#fdf1d8;} .ana-s td.m.z{font-weight:400;background:none;color:var(--text2);}
     .ana-tiles{display:flex;gap:10px;flex-wrap:wrap;}
     .ana-tiles div{border:1px solid var(--border);border-radius:8px;padding:8px 14px;background:var(--white);min-width:7.5em;}
     .ana-tiles b{display:block;font-size:22px;font-variant-numeric:tabular-nums;}
@@ -318,7 +319,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-14</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-15</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -468,9 +469,13 @@
         <div class="section-card">
           <h3><span class="ana-num">1</span>現時点の抽選状況</h3>
           <div class="ana-tiles" id="anaTiles"></div>
-          <h4 style="font-size:15px;margin:16px 0 4px">稽古枠ごとの件数（市のサイトの表示）</h4>
+          <h4 style="font-size:15px;margin:16px 0 4px">他団体の申込（単体の数）</h4>
+          <div class="ana-wrap"><table class="ana-t ana-s" id="anaSingle"></table></div>
+          <p class="ana-note">単体＝その部屋を選んで申し込んだ他団体の数（連盟の分は除く）。<b>柔剣道場単体と柔道場単体</b>は、柔道場で申し込む連盟とぶつかります。剣道場単体はぶつかりません。<br>計算：柔剣道場単体＝柔道場の表＋剣道場の表−柔剣道場の表</p>
+          <div id="anaSingleNote"></div>
+          <details style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;font-weight:500">市のサイトの表示と連盟の番号を見る</summary>
           <div class="ana-wrap"><table class="ana-t" id="anaRaw"></table></div>
-          <p class="ana-note">「抽選(n)」は市のサイトに出ている申込数です。柔道場の数は「柔道場＋柔剣道場」の申込、柔剣道場の数は「柔道場＋柔剣道場＋剣道場」の申込です（柔剣道場の申込は柔道場・剣道場の両方の枠に入る。2026-12-12 体育館に確認）。他団体は、連盟が柔道場に申し込んでいる枠は柔道場の数、柔剣道場に申し込んでいる枠は柔剣道場の数から数えます。</p>
+          <p class="ana-note">「抽選(n)」は市のサイトに出ている申込数です。柔道場の数は「柔道場＋柔剣道場」の申込、柔剣道場の数は「柔道場＋柔剣道場＋剣道場」の申込です（柔剣道場の申込は柔道場・剣道場の両方の枠に入る。2026-12-12 体育館に確認）。他団体は、連盟が柔道場に申し込んでいる枠は柔道場の数、柔剣道場に申し込んでいる枠は柔剣道場の数から数えます。</p></details>
           <h4 style="font-size:15px;margin:16px 0 4px">ID別の申込</h4>
           <div class="ana-wrap"><table class="ana-t" id="anaIds"></table></div>
           <div id="anaWarn"></div>
@@ -478,7 +483,7 @@
         <div class="section-card">
           <h3><span class="ana-num">2</span>稽古枠ごとの当選確率</h3>
           <div class="ana-wrap"><table class="ana-t" id="anaRate"></table></div>
-          <p class="ana-note">当選確率＝連盟の申込数÷（連盟＋他団体）。日曜朝は柔道場と柔剣道場を合わせて数えます。緑＝85%以上、金＝70〜85%、赤＝70%未満。</p>
+          <p class="ana-note">当選確率＝連盟の申込数÷（連盟＋他団体）。柔道場で申し込む日の他団体は、柔道場単体＋柔剣道場単体です（柔剣道場で申し込む日は剣道場単体も足します）。緑＝85%以上、金＝70〜85%、赤＝70%未満。</p>
         </div>
         <div class="section-card">
           <h3><span class="ana-num">3</span>あと何件足せば確率が上がるか</h3>
@@ -486,7 +491,7 @@
             <select id="anaGoal" onchange="anaRender()"><option value="0.8">80%</option><option value="0.85">85%</option><option value="0.9" selected>90%</option><option value="0.95">95%</option></select></div>
           <div class="ana-wrap"><table class="ana-t" id="anaAdd"></table></div>
           <div id="anaAddSum"></div>
-          <p class="ana-note">「足せるID」は、上限（4件）に残りがあり、その日にまだ申し込んでいないIDです。番号の大きい順に並べています。日曜朝に足すときは柔剣道場を考えています。実際に足すかどうかは、先生と代表代行の判断です。</p>
+          <p class="ana-note">「足せるID」は、上限（4件）に残りがあり、その日にまだ申し込んでいないIDです。番号の大きい順に並べています。実際に足すかどうかは、先生と代表代行の判断です。</p>
         </div>
       </div>
       <!-- 抽選分析（寒川・平塚）2026-12-08 追加 -->
@@ -899,11 +904,11 @@
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">2</div>
-            <div style="font-size:14px;line-height:1.7;"><b>① 現時点の抽選状況</b>：全体の数字（取れる見込みの枠数・予備など）、稽古枠ごとの市のサイトの表示（抽選(n)）と連盟の申込、ID別の申込と残り件数を確認</div>
+            <div style="font-size:14px;line-height:1.7;"><b>① 現時点の抽選状況</b>：全体の数字（取れる見込みの枠数・予備など）、<b>他団体の申込（柔剣道場・柔道場・剣道場それぞれの単体の数）</b>、ID別の申込と残り件数を確認</div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">3</div>
-            <div style="font-size:14px;line-height:1.7;"><b>② 稽古枠ごとの当選確率</b>：連盟÷（連盟＋他団体）。日曜朝は柔道場と柔剣道場を合わせて数えます（緑＝85%以上、金＝70〜85%、赤＝70%未満）</div>
+            <div style="font-size:14px;line-height:1.7;"><b>② 稽古枠ごとの当選確率</b>：連盟÷（連盟＋他団体）。柔道場で申し込む日の他団体は、柔道場単体＋柔剣道場単体です（緑＝85%以上、金＝70〜85%、赤＝70%未満）</div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">4</div>
@@ -2250,6 +2255,24 @@
     return st;
   }
 
+  // 他団体の申込を部屋ごとの単体の数に分ける(2026-12-15 定義: 柔剣道場の表＝柔道場単体＋剣道場単体＋柔剣道場単体、柔剣道場に1件入ると柔道場・剣道場の表にも1件ずつ入る)
+  // → {jk,j,k}: 数、'0〜2'(表が足りず幅でしか分からない)、null(不明)。bad=表どうしの数が合わない
+  function anaSingle(x){
+    const c=x.counts||{},J=c['柔道'],K=c['剣道'],A=c['柔剣'],oj=(x.ours_ids['柔道']||[]).length,ok=(x.ours_ids['柔剣']||[]).length;
+    const r={jk:null,j:null,k:null,bad:false};
+    if(J==null)return r;
+    const t=J-oj-ok;                      // 柔道場を争う他団体(柔道場単体＋柔剣道場単体)
+    if(t<0){r.bad=true;return r;}
+    if(A!=null&&K!=null){
+      r.jk=J+K-A-ok;r.j=A-K-oj;r.k=A-J;
+      if(r.jk<0||r.j<0||r.k<0)return {jk:null,j:null,k:null,bad:true};
+      return r;
+    }
+    if(A!=null){r.k=A-J;if(r.k<0)return {jk:null,j:null,k:null,bad:true};}
+    r.jk=r.j=t===0?0:`0〜${t}`;
+    return r;
+  }
+
   window.anaRender=function(){
     if(!ana)return;
     const d=ana.d,gs=d.groups||[],st=anaIdState(d),cap=d.cap||4;
@@ -2259,11 +2282,22 @@
     const oth=gs.reduce((a,x)=>a+(x.others||0),0);
     document.getElementById('anaTiles').innerHTML=`<div><b>${gs.length}</b><span>稽古枠</span></div><div><b>${total}</b><span>連盟の申込数</span></div><div><b>${oth}</b><span>他団体の申込数</span></div><div><b>${sum.toFixed(1)}</b><span>取れる見込みの枠数</span></div><div><b class="${low?'ana-bad':''}" style="background:none">${low}</b><span>確率85%未満の枠</span></div><div><b>${18*cap-total}</b><span>予備（${18*cap}件中）</span></div>`;
 
-    // ① 枠ごとの件数(市のサイトの表示)
+    // ① 他団体の単体の数
+    const sg=gs.map(x=>[x,anaSingle(x)]);
+    const sc=(v,m)=>v==null?'<td class="ana-mute">不明</td>':`<td class="${m?'m'+(v===0?' z':''):''}">${v}</td>`;
+    document.getElementById('anaSingle').innerHTML='<thead><tr><th class="l" rowspan="2">稽古枠</th><th colspan="3">他団体（単体）</th><th class="gs" rowspan="2">連盟</th><th rowspan="2">見込み</th></tr><tr><th>柔剣道場</th><th>柔道場</th><th>剣道場</th></tr></thead><tbody>'
+      +sg.map(([x,v])=>{const rt=x.others==null?null:anaRate(x.ours,x.others);return `<tr><td class="l">${anaSlot(x)}</td>${sc(v.jk,1)}${sc(v.j)}${sc(v.k)}<td class="gs">${x.ours}</td><td class="${anaCls(rt)}">${rt==null?'—':Math.round(rt*100)+'%'}</td></tr>`;}).join('')+'</tbody>';
+    const sn=[];
+    if(sg.some(([,v])=>typeof v.jk==='string'||(v.k==null&&!v.bad)))sn.push('「0〜2」や「不明」は、剣道場か柔剣道場の表をまだ読んでいない枠です。「🔄 今すぐ読み取る」で読み直すと、はっきりした数になります。');
+    const sb=sg.filter(([,v])=>v.bad).map(([x])=>anaSlot(x));
+    if(sb.length)sn.push(`3つの表の数が合わない枠があります：${sb.join('、')}。読み取りの途中で申込が変わった可能性があります。もう一度読み取ってください。`);
+    document.getElementById('anaSingleNote').innerHTML=sn.map(w=>`<div class="ana-alert">${escH(w)}</div>`).join('');
+
+    // 枠ごとの件数(市のサイトの表示)
     const mk=(x,room)=>{if(!(room in (x.counts||{})))return '<td class="ana-mute">—</td>';const c=x.counts[room];return c==null?`<td class="ana-mute">${escH(x.marks[room]||'')}</td>`:`<td>抽選(${c})</td>`;};
-    let h='<thead><tr><th class="l">稽古枠</th><th>柔道場の表示</th><th>柔剣道場の表示</th><th class="gs">連盟 柔道場</th><th>連盟 柔剣道場</th><th>連盟の番号</th></tr></thead><tbody>';
+    let h='<thead><tr><th class="l">稽古枠</th><th>柔道場の表</th><th>剣道場の表</th><th>柔剣道場の表</th><th class="gs">連盟 柔道場</th><th>連盟 柔剣道場</th><th>連盟の番号</th></tr></thead><tbody>';
     gs.forEach(x=>{const oj=x.ours_ids['柔道']||[],ok=x.ours_ids['柔剣']||[];
-      h+=`<tr><td class="l">${anaSlot(x)}</td>${mk(x,'柔道')}${mk(x,'柔剣')}<td class="gs">${oj.length}</td><td>${ok.length}</td><td class="l w">${oj.length?'柔道 '+oj.join('・'):''}${oj.length&&ok.length?'<br>':''}${ok.length?'柔剣 '+ok.join('・'):''}</td></tr>`;});
+      h+=`<tr><td class="l">${anaSlot(x)}</td>${mk(x,'柔道')}${mk(x,'剣道')}${mk(x,'柔剣')}<td class="gs">${oj.length}</td><td>${ok.length}</td><td class="l w">${oj.length?'柔道 '+oj.join('・'):''}${oj.length&&ok.length?'<br>':''}${ok.length?'柔剣 '+ok.join('・'):''}</td></tr>`;});
     document.getElementById('anaRaw').innerHTML=h+'</tbody>';
 
     let t='<thead><tr><th>番号</th><th class="l">団体名</th><th class="l">申込（抽選待ち）</th><th>柔道</th><th>柔剣</th><th>残り</th></tr></thead><tbody>';
@@ -2276,7 +2310,7 @@
     const otherIds=Object.keys(st).filter(id=>st[id].other.length);
     if(otherIds.length)warn.push(`総合体育館以外の申込があります（番号 ${otherIds.join('・')}）。取り消しが必要か確認してください。`);
     if((d.failed_ids||[]).length)warn.push(`読み取れなかったID：${d.failed_ids.join('・')}（数に入っていません）`);
-    if(!d.read_kendo)warn.push('柔剣道場の表を読めませんでした。日曜朝の他団体の数は、柔道場の表示だけで数えています。');
+    if(!d.read_kendo)warn.push('柔剣道場の表を読めませんでした。柔剣道場で申し込んでいる日の他団体の数は、柔道場の表だけで数えています。');
     const out=Object.entries(d.outside||{});
     if(out.length)warn.push('対象外の枠の申込：'+out.map(([k,l])=>`${anaLab(k)}（番号 ${l.join('・')}）`).join('、'));
     document.getElementById('anaWarn').innerHTML=warn.map(w=>`<div class="ana-alert">${escH(w)}</div>`).join('');
@@ -2497,9 +2531,10 @@
     if(!ana)return;
     const d=ana.d,q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
     const L=[['抽選分析',`${d.year}年${d.month}月`,`${d.checked_at} 時点`].map(q).join(',')];
-    L.push(['稽古枠','柔道場の表示','柔剣道場の表示','連盟 柔道場','連盟 柔剣道場','連盟','他団体','当選確率'].map(q).join(','));
+    L.push(['稽古枠','柔道場の表','剣道場の表','柔剣道場の表','他団体 柔剣道場単体','他団体 柔道場単体','他団体 剣道場単体','連盟 柔道場','連盟 柔剣道場','連盟','他団体','当選確率'].map(q).join(','));
     (d.groups||[]).forEach(x=>{const c=x.counts||{},m=x.marks||{};const rt=x.others==null?'':(anaRate(x.ours,x.others)*100).toFixed(1)+'%';
-      L.push([anaSlot(x),c['柔道']!=null?`抽選(${c['柔道']})`:(m['柔道']||''),'柔剣' in c?(c['柔剣']!=null?`抽選(${c['柔剣']})`:(m['柔剣']||'')):'',
+      const v=anaSingle(x),cv=r=>r in c?(c[r]!=null?`抽選(${c[r]})`:(m[r]||'')):'';
+      L.push([anaSlot(x),cv('柔道'),cv('剣道'),cv('柔剣'),v.jk??'不明',v.j??'不明',v.k??'不明',
         (x.ours_ids['柔道']||[]).length,(x.ours_ids['柔剣']||[]).length,x.ours,x.others??'不明',rt].map(q).join(','));});
     L.push('');L.push(['番号','団体名','申込','柔道','柔剣','残り','他の施設'].map(q).join(','));
     const st=anaIdState(d);
