@@ -285,6 +285,15 @@
     .ana-run{width:auto;margin-top:0;padding:10px 18px;}
     .ana-run:disabled{opacity:.55;cursor:default;}
     .ana-runbox{margin-top:12px;padding:12px 14px;border-radius:8px;background:#eef5fd;border-left:4px solid #378ADD;font-size:14px;line-height:1.8;}
+    .pay-row{border:1px solid var(--border);border-left:6px solid #9ca3af;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff;}
+    .pay-row.ok{border-left-color:#1D9E75;}.pay-row.ng{border-left-color:#e53e3e;background:#fff5f5;}.pay-row.warn{border-left-color:#d4a017;background:#fffbeb;}
+    .pay-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+    .pay-date{font-size:19px;font-weight:700;color:var(--navy);}
+    .pay-tag{font-size:14px;font-weight:700;color:#fff;background:#6b7280;border-radius:14px;padding:4px 12px;white-space:nowrap;}
+    .pay-row.ok .pay-tag{background:#157a59;}.pay-row.ng .pay-tag{background:#c53030;}.pay-row.warn .pay-tag{background:#8a6200;}
+    .pay-sub{font-size:15px;line-height:1.7;margin-top:4px;}
+    .pay-sum{font-size:17px;font-weight:700;line-height:1.7;border-radius:10px;padding:12px 14px;margin:12px 0;background:#f0fdf4;color:#14532d;}
+    .pay-sum.ng{background:#fff5f5;color:#9b1c1c;}.pay-sum.warn{background:#fffbeb;color:#6b4a00;}
     .ana-runbox.ng{background:#fff5f5;border-left-color:#e53e3e;}
     .ana-runbox.ok{background:#f0fdf4;border-left-color:#1D9E75;}
     .ana-runbox input{font:inherit;width:100%;max-width:520px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;margin:6px 0;}
@@ -319,7 +328,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-15</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-16</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -329,6 +338,7 @@
     <button onclick="showTab('lottery')">🎯 抽選取込</button>
     <button onclick="showTab('apply')">🗳 抽選申込<span id="applyBadge" style="display:none;background:#ea580c;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:5px;">修正案</span></button>
     <button onclick="showTab('analysis')">📊 抽選分析</button>
+    <button onclick="showTab('pay')">💰 支払い<span id="payBadge" style="display:none;background:#e53e3e;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:5px;"></span></button>
     <button onclick="showTab('list')">📋 一覧・削除</button>
     <button onclick="showTab('add')">➕ 個別追加</button>
     <button onclick="showTab('news')">📢 お知らせ</button>
@@ -527,6 +537,18 @@
           <div class="ana-bar"><button class="btn-secondary" id="anaHistCsv" onclick="anaHistCsv()" style="display:none">⬇ CSVで保存</button></div>
           <div id="anaHistBody"></div>
         </details>
+      </div>
+    </div>
+
+    <!-- 支払い -->
+    <div id="tab-pay" class="tab-content">
+      <div class="section-card sp-card">
+        <h3>💰 支払い状況（茅ヶ崎）</h3>
+        <p style="font-size:14px;line-height:1.8;">予約サイトから毎日読み取り、今日以降の予約を表示します。<br>この画面からは支払いできません。お支払いは、予約サイトか体育館の窓口でお願いします。</p>
+        <div id="paySum"></div>
+        <div id="payList"></div>
+        <button class="btn-secondary" id="payRunBtn" onclick="payRunNow()" style="margin-top:8px;">🔄 今すぐ読み取る</button>
+        <div id="payRun"></div>
       </div>
     </div>
 
@@ -1088,6 +1110,7 @@
       loadGalleryEvents();
       loadContacts();
       checkApplyBadge();
+      loadPay();
       loadPat();
       renderCalendar();
       const t=new Date(),m=String(t.getMonth()+1).padStart(2,'0'),d=String(t.getDate()).padStart(2,'0');
@@ -2191,6 +2214,64 @@
     try{const run=await anaLatestRun();if(run&&run.status!=='completed'&&run.event==='workflow_dispatch')anaWatch(new Date(run.created_at).getTime());}catch(e){}
   }
 
+  // ── 支払い（茅ヶ崎）2026-12-16 追加 ──
+  // aikido-chigasaki-monitor の payment.py が、予約申込一覧を読んで Firestore の lottery_settings/payment_chigasaki に置く。
+  // 団体名を含むため、公開のファイルには置かない。使用料は部屋ごとの決まった額（目安）。
+  const PAY_FEE={'柔道場':1810,'剣道場':1810,'柔剣道場':3620};
+  let payTimer=null;
+  function payToday(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);}
+  function payDays(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5);}
+  function payMd(s){return `${+s.slice(5,7)}/${+s.slice(8)}（${'日月火水木金土'[new Date(s+'T00:00:00Z').getUTCDay()]}）`;}
+  function payRunMsg(html,cls=''){document.getElementById('payRun').innerHTML=html?`<div class="ana-runbox ${cls}">${html}</div>`:'';}
+  function payBtn(busy){const b=document.getElementById('payRunBtn');b.disabled=busy;b.textContent=busy?'⏳ 読み取り中…':'🔄 今すぐ読み取る';}
+  async function loadPay(){
+    const sum=document.getElementById('paySum'),list=document.getElementById('payList'),badge=document.getElementById('payBadge');
+    let d=null;
+    try{const x=await getDoc(doc(db,'lottery_settings','payment_chigasaki'));if(x.exists())d=x.data();}
+    catch(e){sum.innerHTML='<div class="pay-sum warn">読み込めませんでした。通信状態を確かめて、もう一度開いてください。</div>';list.innerHTML='';return;}
+    if(!d){sum.innerHTML='<div class="pay-sum warn">まだ読み取った結果がありません。「今すぐ読み取る」を押してください。</div>';list.innerHTML='';return;}
+    const today=payToday(),items=(d.items||[]).filter(x=>x.date>=today),failed=d.failed||[];
+    const un=items.filter(x=>x.state==='未払い'),chk=items.filter(x=>!['未払い','支払い済み','取消'].includes(x.state)),cx=items.filter(x=>x.state==='取消');
+    const old=Date.now()-Date.parse(String(d.updated_at||'').replace(' ','T')+':00+09:00')>36*3600e3;
+    const bits=[];
+    if(un.length)bits.push(`未払いが ${un.length}件 あります`);
+    if(chk.length)bits.push(`確認が必要な予約が ${chk.length}件 あります`);
+    if(cx.length)bits.push(`取り消された予約が ${cx.length}件 あります`);
+    let h=`<div class="pay-sum ${un.length||cx.length?'ng':(chk.length||failed.length||!items.length)?'warn':''}">${bits.length?bits.join('<br>'):items.length?(failed.length?'読み取れた予約は、すべて支払い済みです':'すべて支払い済みです'):'今日以降の予約は見つかりませんでした'}</div>`;
+    if(failed.length)h+=`<div class="ana-runbox ng">次の団体は読み取れませんでした。予約サイトでご確認ください。<br>${failed.map(escH).join('、')}</div>`;
+    h+=`<p style="font-size:13px;color:${old?'#c53030':'var(--text2)'};margin:10px 0;">${escH(d.updated_at||'')} に読み取り${old?'（古い情報です。「今すぐ読み取る」を押してください）':''}</p>`;
+    sum.innerHTML=h;
+    list.innerHTML=items.map(x=>{
+      const left=payDays(x.due,today),paid=x.state==='支払い済み',gone=x.state==='取消';
+      const cls=paid?'ok':(x.state==='未払い'||gone)?'ng':'warn',room=String(x.facility||'').replace(/^総合体育館\s*/,''),fee=PAY_FEE[room];
+      const lim=paid||gone?'':`<br>支払期限 <b>${payMd(x.due)}</b>　${left<0?'<b style="color:#c53030">期限を過ぎています</b>':left===0?'<b style="color:#c53030">今日まで</b>':`あと${left}日`}`;
+      return `<div class="pay-row ${cls}"><div class="pay-top"><span class="pay-date">${payMd(x.date)} ${escH(x.start)}〜</span><span class="pay-tag">${escH(x.state)}</span></div>
+        <div class="pay-sub">${escH(room)}${fee?`　${fee.toLocaleString()}円`:''}<br>${escH(x.name||'団体名不明')}（${escH(x.id)}）${lim}</div></div>`;}).join('');
+    const n=un.length+chk.length;badge.style.display=n?'':'none';badge.textContent=n||'';
+  }
+  window.openPayTab=function(){return loadPay();};
+  window.payRunNow=async function(){
+    await anaLoadTok();
+    if(!anaTok()){payRunMsg('GitHub の鍵が登録されていません。「📊 抽選分析」タブの「今すぐ読み取る」で鍵を登録してから、もう一度押してください。','ng');return;}
+    payBtn(true);payRunMsg('読み取りを頼んでいます…');
+    const t0=Date.now();let r;
+    try{r=await anaGh('actions/workflows/payment.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{send_mail:'0'}})});}
+    catch(e){payBtn(false);payRunMsg('GitHub につながりませんでした。通信状態を確かめて、もう一度押してください。','ng');return;}
+    if(r.status!==204){payBtn(false);payRunMsg(`読み取りを始められませんでした（${r.status}）。鍵の期限切れか、payment.yml がまだ置かれていない可能性があります。`,'ng');return;}
+    clearInterval(payTimer);
+    const tick=async()=>{
+      let run=null;
+      try{const q=await anaGh('actions/workflows/payment.yml/runs?per_page=1');if(q.ok)run=((await q.json()).workflow_runs||[])[0]||null;}catch(e){}
+      const mins=Math.floor((Date.now()-t0)/60000);
+      if(!run||new Date(run.created_at).getTime()<t0-60000){payRunMsg(`⏳ 読み取りの順番を待っています…（${mins}分経過）`);return;}
+      if(run.status!=='completed'){payRunMsg(`⏳ 予約サイトを読み取っています…（${mins}分経過）<br><span style="font-size:12px;color:var(--text2)">この画面を閉じても読み取りは続きます。あとで開けば新しい結果が出ます。</span>`);return;}
+      clearInterval(payTimer);payBtn(false);await loadPay();
+      if(run.conclusion==='success')payRunMsg('✅ 最新の状況に変わりました。','ok');
+      else payRunMsg('一部または全部の団体を読み取れませんでした。上の読み取り時刻を確かめて、少し時間をおいてもう一度押してください。','ng');
+    };
+    tick();payTimer=setInterval(tick,20000);
+  };
+
   // ── 抽選申込タブの「今すぐ読み取る」(2026-12-06 追加) ──
   // 場所ごとに、読み取りだけの処理を動かす。申込や取消はしない(茅ヶ崎の check は見込みが下がった枠があればメールだけ送る)。
   // 鍵は抽選分析タブと同じもの(lottery_settings/github)を使う。
@@ -2548,12 +2629,13 @@
     document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
     document.getElementById('tab-'+tab).classList.add('active');
-    ['cal','bulk','lottery','apply','analysis','list','add','news','photo','contact','manual'].forEach((t,i)=>{if(t===tab)document.querySelectorAll('nav button')[i].classList.add('active');});
+    ['cal','bulk','lottery','apply','analysis','pay','list','add','news','photo','contact','manual'].forEach((t,i)=>{if(t===tab)document.querySelectorAll('nav button')[i].classList.add('active');});
     if(tab==='list')renderEventList();
     if(tab==='cal')renderCalendar();
     if(tab==='lottery')openLotteryTab();
     if(tab==='apply')openApplyTab();
     if(tab==='analysis')openAnalysisTab();
+    if(tab==='pay')openPayTab();
     if(tab==='news')renderNewsList();
     if(tab==='photo'){loadPat();renderGalleryEventList();}
     if(tab==='contact'){loadContacts();}
