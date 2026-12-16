@@ -292,6 +292,8 @@
     .pay-tag{font-size:14px;font-weight:700;color:#fff;background:#6b7280;border-radius:14px;padding:4px 12px;white-space:nowrap;}
     .pay-row.ok .pay-tag{background:#157a59;}.pay-row.ng .pay-tag{background:#c53030;}.pay-row.warn .pay-tag{background:#8a6200;}
     .pay-sub{font-size:15px;line-height:1.7;margin-top:4px;}
+    .pay-h{font-size:17px;font-weight:700;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--border);color:var(--navy);}
+    .pay-h.ng{color:#9b1c1c;border-color:#e53e3e;}.pay-h.warn{color:#6b4a00;border-color:#d4a017;}
     .pay-sum{font-size:17px;font-weight:700;line-height:1.7;border-radius:10px;padding:12px 14px;margin:12px 0;background:#f0fdf4;color:#14532d;}
     .pay-sum.ng{background:#fff5f5;color:#9b1c1c;}.pay-sum.warn{background:#fffbeb;color:#6b4a00;}
     .ana-runbox.ng{background:#fff5f5;border-left-color:#e53e3e;}
@@ -328,7 +330,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-16</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-16 b</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -2241,12 +2243,16 @@
     if(failed.length)h+=`<div class="ana-runbox ng">次の団体は読み取れませんでした。予約サイトでご確認ください。<br>${failed.map(escH).join('、')}</div>`;
     h+=`<p style="font-size:13px;color:${old?'#c53030':'var(--text2)'};margin:10px 0;">${escH(d.updated_at||'')} に読み取り${old?'（古い情報です。「今すぐ読み取る」を押してください）':''}</p>`;
     sum.innerHTML=h;
-    list.innerHTML=items.map(x=>{
+    const card=x=>{
       const left=payDays(x.due,today),paid=x.state==='支払い済み',gone=x.state==='取消';
       const cls=paid?'ok':(x.state==='未払い'||gone)?'ng':'warn',room=String(x.facility||'').replace(/^総合体育館\s*/,''),fee=PAY_FEE[room];
       const lim=paid||gone?'':`<br>支払期限 <b>${payMd(x.due)}</b>　${left<0?'<b style="color:#c53030">期限を過ぎています</b>':left===0?'<b style="color:#c53030">今日まで</b>':`あと${left}日`}`;
       return `<div class="pay-row ${cls}"><div class="pay-top"><span class="pay-date">${payMd(x.date)} ${escH(x.start)}〜</span><span class="pay-tag">${escH(x.state)}</span></div>
-        <div class="pay-sub">${escH(room)}${fee?`　${fee.toLocaleString()}円`:''}<br>${escH(x.name||'団体名不明')}（${escH(x.id)}）${lim}</div></div>`;}).join('');
+        <div class="pay-sub">${escH(room)}${fee?`　${fee.toLocaleString()}円`:''}<br>${escH(x.name||'団体名不明')}（${escH(x.id)}）${lim}</div></div>`;};
+    // 未払いをいちばん上に、期限の近い順で並べる。そのあと、取消・要確認・支払い済み（日付順）
+    const sec=(title,cls,a)=>a.length?`<div class="pay-h ${cls}">${title}（${a.length}件）</div>${a.map(card).join('')}`:'';
+    un.sort((a,b)=>(a.due+a.date+a.start).localeCompare(b.due+b.date+b.start));
+    list.innerHTML=sec('🔴 未払いの予約','ng',un)+sec('取り消された予約','ng',cx)+sec('確認が必要な予約','warn',chk)+sec('支払い済みの予約','',items.filter(x=>x.state==='支払い済み'));
     const n=un.length+chk.length;badge.style.display=n?'':'none';badge.textContent=n||'';
   }
   window.openPayTab=function(){return loadPay();};
