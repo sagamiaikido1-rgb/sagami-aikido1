@@ -330,13 +330,12 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-16 b</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-17 b</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
   <nav>
     <button class="active" onclick="showTab('cal')">📅 カレンダー</button>
-    <button onclick="showTab('bulk')">🔄 月次生成</button>
     <button onclick="showTab('lottery')">🎯 抽選取込</button>
     <button onclick="showTab('apply')">🗳 抽選申込<span id="applyBadge" style="display:none;background:#ea580c;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:5px;">修正案</span></button>
     <button onclick="showTab('analysis')">📊 抽選分析</button>
@@ -346,6 +345,7 @@
     <button onclick="showTab('news')">📢 お知らせ</button>
     <button onclick="showTab('photo')">📷 写真管理</button>
     <button onclick="showTab('contact')">📩 お問い合わせ<span id="contactUnreadBadge" style="display:none;background:#e53e3e;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:5px;"></span></button>
+    <button onclick="showTab('bulk')">🔄 月次生成（予備）</button>
     <button onclick="showTab('manual')">📖 マニュアル</button>
   </nav>
   <main>
@@ -378,7 +378,11 @@
         <div class="schedule-item"><div class="schedule-dot" style="background:var(--samukawa)"></div><div class="schedule-info"><div class="title">土曜　寒川　昼</div><div class="time">12:30 〜 14:30</div></div></div>
       </div>
       <div class="section-card">
-        <h3>月次一括生成</h3>
+        <h3>月次一括生成（予備）</h3>
+        <div style="background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;border-radius:0 6px 6px 0;margin-bottom:12px;font-size:14px;line-height:1.8;">
+          ⚠️ <b>ふだんは使いません。</b>稽古の予定は「🎯 抽選取込」で、当選した枠だけが登録されます。<br>
+          自宅パソコンの故障などで抽選取込が使えない月だけ、ここで全部の予定を作り、落選した分を「📋 一覧・削除」で消してください。
+        </div>
         <div class="month-select"><label style="font-size:13px;color:var(--text2)">対象年月</label><input type="month" id="bulkMonth"></div>
         <button class="btn-secondary" onclick="previewBulk()">📋 プレビュー</button>
         <div id="previewList">
@@ -760,47 +764,17 @@
         <h3>🗓 毎月の流れ（例：12月の予定）</h3>
         <table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.6;">
           <tr style="background:#1a1a2e;color:#fff;"><th style="padding:7px 8px;text-align:left;width:30%;">いつ</th><th style="padding:7px 8px;text-align:left;">やること</th></tr>
-          <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">10月18日</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">①「🔄 月次生成」で12月を登録（全部当選した前提の予定）<br>② 朝7時すぎ以降、「🎯 抽選取込」で<b>茅ヶ崎</b>と<b>寒川</b>（15日に集計済み）を反映 → <b>茅ヶ崎・寒川が確定</b></td></tr>
+          <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">10月18日</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">朝7時すぎ以降、「🎯 抽選取込」で<b>茅ヶ崎</b>と<b>寒川</b>（15日に集計済み）を反映 → <b>茅ヶ崎・寒川が確定</b>。当選した枠だけが登録されます</td></tr>
           
           <tr style="background:#fdf9ef;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">11月1日 0時すぎ</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">申込案のメールが届く →「🗳 抽選申込」で日ごとに○×を付けて確定（各枠6件）</td></tr>
           <tr style="background:#fdf9ef;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">11月2日〜15日</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">見込みが80%を切るとお知らせのメールが届く（<b>11月14日までは見るだけ</b>）。15日は18:30までに、日ごとに足す件数（1日9件まで）を決めて確定（締切15日 23:59）</td></tr>
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">11月1日 夕方以降<br><span style="font-weight:normal;font-size:12px;">（平塚の発表後）</span></td><td style="padding:7px 8px;border-bottom:1px solid #eee;">昼と夕方に平塚の結果が自動で集計される →「🎯 抽選取込」で<b>平塚</b>を選んで反映 → <b>全道場が確定</b></td></tr>
           <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">11月1日〜当日</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">茅ヶ崎の落選枠は空き枠を自動で検索し、空きが出るとメールが届きます。予約できたら「➕ 個別追加」で登録。寒川・平塚の空きは手動で確認します。</td></tr>
+          <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">毎日 8:50</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">茅ヶ崎の支払い状況が自動で更新される →「💰 支払い」で未払いがないか確認（期限が近い未払いはメールでも届きます）</td></tr>
         </table>
         <div style="background:#fffbeb;border-left:4px solid #d4a017;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:14px;font-size:13px;line-height:1.7;">
           <b>🛟 抽選取込が使えないとき（予備の手順）</b><br>
           抽選結果のメール（または予約サイト）を見て、落選分を「📋 一覧・削除」で削除し、日曜夜などの追加分は「➕ 個別追加」で登録します。
-        </div>
-      </div>
-
-      <div class="section-card">
-        <h3>📅 スケジュール一括登録（毎月18日の作業）</h3>
-        <div style="background:#fffbeb;border-left:4px solid #d4a017;padding:10px 14px;border-radius:0 6px 6px 0;margin-bottom:14px;font-size:13px;">
-          <b>定期稽古の時間</b><br>
-          日曜：茅ヶ崎 9:30〜11:30 ／ 平塚 15:30〜16:30<br>
-          水曜：茅ヶ崎 18:30〜20:30<br>
-          土曜：寒川 12:30〜14:30
-        </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;gap:12px;align-items:flex-start;">
-            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">1</div>
-            <div style="font-size:14px;">「🔄 月次生成」タブをクリック</div>
-          </div>
-          <div style="display:flex;gap:12px;align-items:flex-start;">
-            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">2</div>
-            <div style="font-size:14px;">対象年月を確認（2か月先の月になっているか確認。例：10月18日なら12月）</div>
-          </div>
-          <div style="display:flex;gap:12px;align-items:flex-start;">
-            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">3</div>
-            <div style="font-size:14px;">「📋 プレビュー」ボタンをクリックして内容を確認</div>
-          </div>
-          <div style="display:flex;gap:12px;align-items:flex-start;">
-            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">4</div>
-            <div style="font-size:14px;">「💾 一括登録」ボタンをクリックして完了</div>
-          </div>
-        </div>
-        <div style="background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:14px;font-size:13px;">
-          ⚠️ 同じ月を2回登録すると重複します。必ず一覧で確認してから登録してください。
         </div>
       </div>
 
@@ -812,11 +786,11 @@
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">1</div>
-            <div style="font-size:14px;">その月の定例稽古が「🔄 月次生成」で登録済みか確認（まだなら先に月次生成で登録）</div>
+            <div style="font-size:14px;">「🎯 抽選取込」タブをクリックし、道場（茅ヶ崎・寒川・平塚）を選ぶ（最新の集計月が自動で表示されます）</div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">2</div>
-            <div style="font-size:14px;">「🎯 抽選取込」タブをクリック（最新の集計月が自動で表示されます）</div>
+            <div style="font-size:14px;">別の月を見るときは「対象年月」を選び、「📥 集計結果を読み込む」を押す</div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">3</div>
@@ -839,8 +813,8 @@
           <b>反映先：</b>ボタンを押すと、管理画面のカレンダーとホームページの両方に同時に反映されます。押すまでは公開されません。<br>
           <b>変更がないとき：</b>ボタンが「変更はありません」と表示され、押せません。
         </p>
-        <div style="background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:14px;font-size:13px;line-height:1.7;">
-          ⚠️ 必ず「月次生成」の後に取り込んでください。先に取り込むと、後の月次生成で落選した枠が再び登録されます。
+        <div style="background:#f0fdf4;border-left:4px solid #1D9E75;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:14px;font-size:13px;line-height:1.7;">
+          ✅ <b>「月次生成」は不要です。</b>当選した枠だけが、そのまま登録されます。何度取り込んでも二重にはなりません。<br>予約を取り消したあとは、「🔄 今すぐ集計し直す」→「✅ HPに反映」で、取り消した枠が消えます。
         </div>
       </div>
 
@@ -948,6 +922,76 @@
         </div>
         <div style="background:#eef5fd;border-left:4px solid #378ADD;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:12px;font-size:13px;line-height:1.8;">
           🕒 <b>いつの数かを確かめてください</b><br>自動の読み取り（朝7時・夜7時ごろ）は、GitHub の都合で数時間遅れることがあります。緑の帯の「◯時点の数」が古いときは「🔄 今すぐ読み取る」を押してください。鍵は人に見せず、「鍵が使えませんでした」と出たら作り直してください。
+        </div>
+      </div>
+
+      <div class="section-card" style="border-top:3px solid #1D9E75;">
+        <h3>💰 支払い状況（茅ヶ崎）<span style="color:#1D9E75;font-size:12px;margin-left:6px;">【NEW】</span></h3>
+        <p style="font-size:14px;margin-bottom:12px;line-height:1.8;">
+          茅ヶ崎の今日以降の予約について、<b>使用料を支払い済みかどうか</b>を確認できます。毎朝8:50に、予約サイトから全IDぶんを自動で読み取ります。<b>この画面から支払いはできません。</b>
+        </p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">1</div>
+            <div style="font-size:14px;line-height:1.7;">「💰 支払い」タブを開く。タブに赤い数字が出ていれば、その件数だけ未払いか確認が必要な予約があります</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">2</div>
+            <div style="font-size:14px;line-height:1.7;"><b>未払いの予約は、いちばん上に、支払期限の近い順で出ます</b>。団体名（番号）・部屋・使用料・支払期限を確認</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">3</div>
+            <div style="font-size:14px;line-height:1.7;">未払いがあれば、<b>予約サイトか総合体育館の窓口でお支払い</b>をお願いします</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">4</div>
+            <div style="font-size:14px;line-height:1.7;">支払ったあとすぐに確かめたいときは「🔄 今すぐ読み取る」を押す（画面を閉じても読み取りは続きます）</div>
+          </div>
+        </div>
+        <div style="font-size:13px;background:#f8f8f8;border-radius:6px;padding:10px 14px;margin-top:14px;line-height:2.1;">
+          <b>表示の意味</b><br>
+          <span style="background:#c53030;color:#fff;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">未払い</span> まだ支払っていません → 期限までにお支払いください<br>
+          <span style="background:#c53030;color:#fff;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">取消</span> 予約が取り消されています → 心当たりがなければ体育館にご確認ください<br>
+          <span style="background:#8a6200;color:#fff;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">要確認・審査待ち</span> 支払い済みと確かめられません → 予約サイトでご確認ください<br>
+          <span style="background:#157a59;color:#fff;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">支払い済み</span> お支払いは終わっています
+        </div>
+        <div style="background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:12px;font-size:13px;line-height:1.8;">
+          ⚠️ <b>支払期限は、利用日を含めて6日前です</b>（例：1月31日の利用 → 1月26日まで）。過ぎると予約が自動で取り消され、その後の抽選にも不利になります。
+        </div>
+        <div style="background:#eef5fd;border-left:4px solid #378ADD;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:12px;font-size:13px;line-height:1.8;">
+          📧 <b>期限が近い未払いはメールでお知らせします</b><br>期限の3日前・前日・当日・翌日に、連盟のアドレスに届きます。<br>寒川と平塚の支払いは、このタブには出ません。平塚の未払いは「🎯 抽選取込」に出ます。
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3>🔄 月次生成（予備の手順。ふだんは使いません）</h3>
+        <p style="font-size:14px;margin-bottom:12px;line-height:1.8;">自宅パソコンの故障などで「🎯 抽選取込」が使えない月だけ使います。全部当選した前提で予定を作るので、<b>登録したあと、落選した分を「📋 一覧・削除」で消してください</b>。</p>
+        <div style="background:#fffbeb;border-left:4px solid #d4a017;padding:10px 14px;border-radius:0 6px 6px 0;margin-bottom:14px;font-size:13px;">
+          <b>定期稽古の時間</b><br>
+          日曜：茅ヶ崎 9:30〜11:30 ／ 平塚 15:30〜16:30<br>
+          水曜：茅ヶ崎 18:30〜20:30<br>
+          土曜：寒川 12:30〜14:30
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">1</div>
+            <div style="font-size:14px;">「🔄 月次生成（予備）」タブをクリック</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">2</div>
+            <div style="font-size:14px;">対象年月を確認（2か月先の月になっているか確認。例：10月18日なら12月）</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">3</div>
+            <div style="font-size:14px;">「📋 プレビュー」ボタンをクリックして内容を確認</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">4</div>
+            <div style="font-size:14px;">「💾 一括登録」ボタンをクリックして完了</div>
+          </div>
+        </div>
+        <div style="background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:14px;font-size:13px;">
+          ⚠️ 抽選取込が済んでいる道場と、すでに登録済みの枠は、自動で除かれます。
         </div>
       </div>
 
@@ -1214,6 +1258,12 @@
     if(h<12)return'朝';if(h<16)return'昼';if(h<18)return'夕';return'夜';
   }
 
+  // 道場ごとの稽古時間表にある開始時刻なら、その区分（平塚15:30＝昼、寒川15:30＝夕）。なければ時刻から決める
+  function dojoLabel(dojo,start){
+    const m=Object.values(LOT_SLOT_MAP[dojo]||{}).find(x=>x[1]===start);
+    return m?m[0]:getTimeLabel(start);
+  }
+
   // 一覧表示
   window.togglePast=function(){
     showPast=!showPast;
@@ -1295,19 +1345,33 @@
       REGULAR_SCHEDULES.forEach(s=>{
         if(s.day===dow){
           const ds=`${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-          const label=getTimeLabel(s.start);
+          const label=dojoLabel(s.dojo,s.start);
           bulkPreviewEvents.push({dojo:s.dojo,title:`${s.dojo} ${label}`,type:'一般稽古',date:ds,start:s.start,end:s.end,memo:''});
         }
       });
     }
+    // 抽選取込が済んでいる道場は作らない（落選した枠が戻らないように）。登録済みの枠も作らない（二重登録を防ぐ）
+    const ym=`${year}-${String(month).padStart(2,'0')}`;
+    const imported=[...new Set(allEvents.filter(e=>e.source==='lottery'&&e.date&&e.date.startsWith(ym)).map(e=>e.dojo))];
+    bulkPreviewEvents=bulkPreviewEvents.filter(e=>!imported.includes(e.dojo));
+    const have=new Set(allEvents.filter(e=>e.type==='一般稽古'&&e.date&&e.start).map(e=>`${e.dojo}|${evKey(e)}`));
+    const before=bulkPreviewEvents.length;
+    bulkPreviewEvents=bulkPreviewEvents.filter(e=>!have.has(`${e.dojo}|${evKey(e)}`));
+    const skipped=before-bulkPreviewEvents.length;
     bulkPreviewEvents.sort((a,b)=>a.date.localeCompare(b.date));
-    document.getElementById('previewItems').innerHTML=bulkPreviewEvents.map(e=>
+    const memo=(imported.length?`<div class="preview-item" style="color:#b91c1c;font-weight:bold;">${imported.join('・')}は抽選取込が済んでいるため、作りません。</div>`:'')
+      +(skipped?`<div class="preview-item">登録済みの ${skipped}件は除きました。</div>`:'')
+      +(bulkPreviewEvents.length?'':'<div class="preview-item">登録する予定はありません。</div>');
+    document.getElementById('execBulkBtn').disabled=!bulkPreviewEvents.length;
+    document.getElementById('previewItems').innerHTML=memo+bulkPreviewEvents.map(e=>
       `<div class="preview-item"><span class="dojo-chip ${DOJO_CLASS[e.dojo]}" style="font-size:11px;opacity:1">${e.dojo}</span> ${e.date} ${e.start}〜${e.end} ${e.title}</div>`
     ).join('');
     document.getElementById('previewList').style.display='block';
   };
 
   window.executeBulk=async function(){
+    if(!bulkPreviewEvents.length)return;
+    if(!confirm(`月次生成は予備の手順です。\n落選した枠も含めて ${bulkPreviewEvents.length}件を登録します。よろしいですか？`))return;
     const execBtn=document.getElementById('execBulkBtn');
     const cancelBtn=document.getElementById('cancelBulkBtn');
     execBtn.disabled=true;cancelBtn.disabled=true;
@@ -1345,7 +1409,7 @@
     const memo=document.getElementById('addMemo').value;
     if(!date||!start||!end){showToast('日付・時刻を入力してください');return;}
     const isSpecial=SPECIAL_TYPES.includes(type);
-    const label=getTimeLabel(start);
+    const label=dojoLabel(selectedDojo,start);
     const title=isSpecial?type:(type==='一般稽古'?`${selectedDojo} ${label}`:`${selectedDojo} ${type}`);
     const dojo=isSpecial?'':selectedDojo;
     const eventData={dojo,title,type,date,start,end,memo:memo||'',source:'manual'};
@@ -1419,7 +1483,7 @@
   // 施設の枠 → HPの予定（月次生成・個別追加と同じ形式）
   function lotSlotToEvent(s){
     const i=lotSlotInfo(s);
-    return {dojo:lotDojo,title:`${lotDojo} ${i.label}`,type:'一般稽古',date:s.date,start:i.start,end:i.end,memo:''};
+    return {dojo:lotDojo,title:`${lotDojo} ${i.label}`,type:'一般稽古',date:s.date,start:i.start,end:i.end,memo:'',source:'lottery'};
   }
   // 同じ日・同じ区分（朝・昼・夕・夜）で照合する。HPの予定の区分は題名の最後（「寒川 夕」など）から読む
   const evLabel=e=>{const m=(e.title||'').match(/(朝|昼|夕|夜)\s*$/);return m?m[1]:getTimeLabel(e.start);};
@@ -1467,7 +1531,6 @@
     const partial=(data.failed_ids||[]).length>0;
     // 確保も落選も1件もない＝抽選前に集計した可能性が高い。念のため何も削除しない
     const empty=!(data.secured||[]).length&&!(data.lost||[]).length;
-    const notGenerated=!allEvents.some(e=>e.dojo===lotDojo&&e.type==='一般稽古'&&e.date&&e.date.startsWith(ym));
     // 既存の一般稽古（どの道場も同じ日・同じ区分で照合。同じ日に昼と夜の両方が取れたら両方出す）
     const existing={};
     allEvents.filter(e=>e.dojo===lotDojo&&e.type==='一般稽古'&&e.date&&e.date.startsWith(ym)&&e.start)
@@ -1516,7 +1579,6 @@
     lotPlan={ym,items};
     const n=t=>items.filter(i=>i.kind===t).length;
     info.innerHTML=`<div class="lot-note" style="background:#f0fdf4;border-left:4px solid #1D9E75;">集計日時：${escH(data.generated_at||'')}<br>追加 ${n('add')}件 ／ 登録済み ${n('keep')}件 ／ 削除 ${n('del')}件 ／ 要確認 ${n('check')}件${n('manual')?` ／ 個別追加 ${n('manual')}件`:''}${n('cancel')?` ／ 取消 ${n('cancel')}件`:''}</div>`
-      +(notGenerated?`<div class="lot-note" style="background:#fff5f5;border-left:4px solid #e53e3e;">⚠ この月の${lotDojo}の定例稽古がまだ登録されていません。<br>先に「🔄 月次生成」でこの月を登録してから取り込んでください（後から月次生成すると、落選した枠が再び登録されます）。</div>`:'')
       +(empty?`<div class="lot-note" style="background:#fffbeb;border-left:4px solid #d4a017;">⚠ 当選・落選が1件もありません。抽選結果がまだ出ていない可能性があるため、削除は行いません。</div>`:'')
       +(partial?`<div class="lot-note" style="background:#fffbeb;border-left:4px solid #d4a017;">⚠ 読み取れなかったIDがあります（ID番号 ${data.failed_ids.join(', ')}）。念のため削除は行いません。</div>`:'');
     renderLotCalendar();
@@ -2635,7 +2697,7 @@
     document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
     document.getElementById('tab-'+tab).classList.add('active');
-    ['cal','bulk','lottery','apply','analysis','pay','list','add','news','photo','contact','manual'].forEach((t,i)=>{if(t===tab)document.querySelectorAll('nav button')[i].classList.add('active');});
+    ['cal','lottery','apply','analysis','pay','list','add','news','photo','contact','bulk','manual'].forEach((t,i)=>{if(t===tab)document.querySelectorAll('nav button')[i].classList.add('active');});
     if(tab==='list')renderEventList();
     if(tab==='cal')renderCalendar();
     if(tab==='lottery')openLotteryTab();
