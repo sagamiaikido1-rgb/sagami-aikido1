@@ -330,7 +330,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-17 b</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-17 c</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -413,14 +413,7 @@
       </div>
       <div class="section-card" id="lotPreviewCard" style="display:none">
         <h3 id="lotTitle"></h3>
-        <div class="lot-legend">
-          <span><i style="background:#1D9E75"></i>追加される</span>
-          <span><i style="background:#e5e7eb"></i>登録済み（そのまま）</span>
-          <span><i style="background:#fee2e2"></i>削除される（落選・申込なし）</span>
-          <span><i style="background:#fef3c7"></i>要確認（変更しない）</span>
-          <span><i style="background:#f3f4f6;border:1px dashed #9ca3af"></i><s>取消</s>（当選後に取り消し・追加しない）</span>
-          <span><i style="background:#e0f2fe"></i>個別追加（変更しない）</span>
-        </div>
+        <div class="lot-legend" id="lotLegend"></div>
         <div class="cal-grid" id="lotGrid"></div>
         <div id="lotList" style="margin-top:12px;"></div>
         <button class="btn-primary" id="lotApplyBtn" onclick="applyLottery()">✅ HPに反映</button>
@@ -802,11 +795,13 @@
           </div>
         </div>
         <div style="font-size:13px;background:#f8f8f8;border-radius:6px;padding:10px 14px;margin-top:14px;line-height:2.1;">
-          <b>色の見方</b><br>
-          <span style="background:#1D9E75;color:#fff;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">緑</span> 当選したのに未登録 → <b>追加されます</b><br>
-          <span style="background:#e5e7eb;color:#374151;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">灰</span> 当選・登録済み → そのまま<br>
-          <span style="background:#fee2e2;color:#b91c1c;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:line-through;">赤</span> 全IDで落選 → <b>削除されます</b><br>
-          <span style="background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">黄</span> 要確認（抽選結果にない枠など） → そのまま（必要なら手動で）
+          <b>色の見方</b>（その月に出ている色だけ、説明が表示されます。初めて取り込む月は、ふつう緑だけです）<br>
+          <span style="background:#1D9E75;color:#fff;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">緑</span> 当選した枠 → <b>追加されます</b><br>
+          <span style="background:#e5e7eb;color:#374151;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">灰</span> すでに取り込んだ枠 → そのまま<br>
+          <span style="background:#fee2e2;color:#b91c1c;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:line-through;">赤</span> 取り込んだあとに予約を取り消した枠など → <b>削除されます</b><br>
+          <span style="background:#f3f4f6;color:#6b7280;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;border:1px dashed #9ca3af;text-decoration:line-through;">点線</span> 当選後に取り消した枠 → 追加しません<br>
+          <span style="background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">黄</span> 読み取れなかったIDがあるときなど → そのまま（必要なら手動で）<br>
+          <span style="background:#e0f2fe;color:#075985;padding:2px 10px;border-radius:8px;font-size:12px;font-weight:bold;">水色</span> 「➕ 個別追加」で入れた予定 → そのまま
         </div>
         <p style="font-size:13px;margin-top:12px;line-height:1.8;">
           <b>登録される時間：</b>茅ヶ崎 朝 09:30〜11:30 ／ 茅ヶ崎 夜 18:30〜20:30（水曜・日曜夜とも）<br>
@@ -1575,6 +1570,10 @@
         ?{kind:'check',ev:e,note:'確保なし（一部IDが未確認のため削除しません）'}
         :{kind:'del',ev:e,note:'確保なし（どのIDも申込なし）'}));
     });
+    if(empty&&!partial&&!items.length){   // 抽選の結果がまだ出ていない月：空のカレンダーは出さない
+      info.innerHTML=`<div class="lot-note" style="background:#fffbeb;border-left:4px solid #d4a017;">この月の${lotDojo}の抽選結果は、まだ出ていません。<br>結果は${LOT_DOJOS[lotDojo].when}に自動で集計されます。<br><span style="font-size:12px;color:var(--text2)">最後の集計：${escH(data.generated_at||'')}</span></div>`;
+      return;
+    }
     items.sort((a,b)=>a.ev.date.localeCompare(b.ev.date)||a.ev.start.localeCompare(b.ev.start));
     lotPlan={ym,items};
     const n=t=>items.filter(i=>i.kind===t).length;
@@ -1604,6 +1603,9 @@
       });
       grid.appendChild(c);
     }
+    // 色の説明は、その月に実際に出ている色だけを並べる（月次生成をやめたので、ふだんは「追加される」だけになる）
+    const LEG={add:['#1D9E75','追加される（当選した枠）'],keep:['#e5e7eb','登録済み（そのまま）'],del:['#fee2e2','削除される（予約を取り消した枠など）'],check:['#fef3c7','要確認（変更しない）'],cancel:['#f3f4f6;border:1px dashed #9ca3af','取消（当選後に取り消し・追加しない）'],manual:['#e0f2fe','個別追加（変更しない）']};
+    document.getElementById('lotLegend').innerHTML=Object.keys(LEG).filter(k=>lotPlan.items.some(i=>i.kind===k)).map(k=>`<span><i style="background:${LEG[k][0]}"></i>${LEG[k][1]}</span>`).join('');
     const label={add:'追加',keep:'登録済み',del:'削除',check:'要確認',manual:'個別追加',cancel:'取消'};
     document.getElementById('lotList').innerHTML=lotPlan.items.map(i=>
       `<div class="lot-row"><span class="cal-event lot-${i.kind}" style="display:inline-block;margin-right:6px;">${label[i.kind]}</span>${escH(i.ev.date)} ${escH(i.ev.start)}〜${escH(i.ev.end)} ${escH(i.ev.title)}<span style="color:var(--text2);font-size:12px;">　${escH(i.note||'')}</span></div>`
