@@ -295,7 +295,12 @@
     .pay-h{font-size:17px;font-weight:700;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--border);color:var(--navy);}
     .pay-h.ng{color:#9b1c1c;border-color:#e53e3e;}.pay-h.warn{color:#6b4a00;border-color:#d4a017;}
     .pay-sum{font-size:17px;font-weight:700;line-height:1.7;border-radius:10px;padding:12px 14px;margin:12px 0;background:#f0fdf4;color:#14532d;}
-    .pay-sum.ng{background:#fff5f5;color:#9b1c1c;}.pay-sum.warn{background:#fffbeb;color:#6b4a00;}
+    .pay-sum.ng{background:#fff5f5;color:#9b1c1c;}
+    .pay-grp{border:1px solid #f0b4b4;border-radius:12px;padding:12px 14px;margin-bottom:14px;background:#fff;}
+    .pay-gh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+    .pay-gn{font-size:18px;font-weight:700;color:var(--navy);}.pay-gc{font-size:14px;color:#9b1c1c;font-weight:700;margin-left:6px;}
+    .pay-go{display:inline-block;background:#1f5fa8;color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;}
+    .pay-grp .pay-row{margin-bottom:8px;}.pay-sum.warn{background:#fffbeb;color:#6b4a00;}
     .ana-runbox.ng{background:#fff5f5;border-left-color:#e53e3e;}
     .ana-runbox.ok{background:#f0fdf4;border-left-color:#1D9E75;}
     .ana-runbox input{font:inherit;width:100%;max-width:520px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;margin:6px 0;}
@@ -330,7 +335,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-17 c</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-18</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -544,6 +549,7 @@
       <div class="section-card sp-card">
         <h3>💰 支払い状況（茅ヶ崎）</h3>
         <p style="font-size:14px;line-height:1.8;">予約サイトから毎日読み取り、今日以降の予約を表示します。<br>この画面からは支払いできません。お支払いは、予約サイトか体育館の窓口でお願いします。</p>
+        <p style="font-size:14px;line-height:1.8;color:var(--text2);"><b>予約サイトでの支払い方</b>：未払いの団体ごとの「予約サイトを開く」を押し、<b>その団体でログイン</b> →「予約申込一覧」→ 該当の予約の「お支払い」。支払ったら「🔄 今すぐ読み取る」を押します。</p>
         <div id="paySum"></div>
         <div id="payList"></div>
         <button class="btn-secondary" id="payRunBtn" onclick="payRunNow()" style="margin-top:8px;">🔄 今すぐ読み取る</button>
@@ -936,7 +942,7 @@
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">3</div>
-            <div style="font-size:14px;line-height:1.7;">未払いがあれば、<b>予約サイトか総合体育館の窓口でお支払い</b>をお願いします</div>
+            <div style="font-size:14px;line-height:1.7;">未払いは<b>団体ごとにまとめて</b>出ます。団体の「↗ 予約サイトを開く」を押し、<b>その団体でログイン</b> →「予約申込一覧」→「お支払い」で支払います（総合体育館の窓口でも支払えます）</div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">4</div>
@@ -2285,6 +2291,7 @@
   // 団体名を含むため、公開のファイルには置かない。使用料は部屋ごとの決まった額（目安）。
   const PAY_FEE={'柔道場':1810,'剣道場':1810,'柔剣道場':3620};
   let payTimer=null;
+  const PAY_SITE='https://k7.p-kashikan.jp/chigasaki-city/';
   function payToday(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);}
   function payDays(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5);}
   function payMd(s){return `${+s.slice(5,7)}/${+s.slice(8)}（${'日月火水木金土'[new Date(s+'T00:00:00Z').getUTCDay()]}）`;}
@@ -2316,7 +2323,14 @@
     // 未払いをいちばん上に、期限の近い順で並べる。そのあと、取消・要確認・支払い済み（日付順）
     const sec=(title,cls,a)=>a.length?`<div class="pay-h ${cls}">${title}（${a.length}件）</div>${a.map(card).join('')}`:'';
     un.sort((a,b)=>(a.due+a.date+a.start).localeCompare(b.due+b.date+b.start));
-    list.innerHTML=sec('🔴 未払いの予約','ng',un)+sec('取り消された予約','ng',cx)+sec('確認が必要な予約','warn',chk)+sec('支払い済みの予約','',items.filter(x=>x.state==='支払い済み'));
+    // 未払いは団体ごとにまとめる（1回ログインすれば、その団体の分をまとめて払える）。期限がいちばん近い予約を持つ団体から順に並べる
+    const grp=new Map();
+    for(const x of un){const k=String(x.id)+'|'+(x.name||'');if(!grp.has(k))grp.set(k,[]);grp.get(k).push(x);}
+    const unHtml=un.length?`<div class="pay-h ng">🔴 未払いの予約（${un.length}件・${grp.size}団体）</div>`+[...grp.values()].map(a=>{
+      const sumFee=a.reduce((t,x)=>t+(PAY_FEE[String(x.facility||'').replace(/^総合体育館\s*/,'')]||0),0);
+      return `<div class="pay-grp"><div class="pay-gh"><div><span class="pay-gn">${escH(a[0].name||'団体名不明')}（${escH(a[0].id)}）</span><span class="pay-gc">未払い${a.length}件${sumFee?`・計${sumFee.toLocaleString()}円`:''}</span></div>
+        <a class="pay-go" href="${PAY_SITE}" target="_blank" rel="noopener">↗ 予約サイトを開く</a></div>${a.map(card).join('')}</div>`;}).join(''):'';
+    list.innerHTML=unHtml+sec('取り消された予約','ng',cx)+sec('確認が必要な予約','warn',chk)+sec('支払い済みの予約','',items.filter(x=>x.state==='支払い済み'));
     const n=un.length+chk.length;badge.style.display=n?'':'none';badge.textContent=n||'';
   }
   window.openPayTab=function(){return loadPay();};
