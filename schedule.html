@@ -337,6 +337,25 @@
 
   let allEvents = [], activeFilter = 'all';
   let currentYear = new Date().getFullYear(), currentMonth = new Date().getMonth();
+  // URLで月を指定して開く（例: schedule.html?month=2027-02）
+  (function(){
+    try{
+      const m = new URLSearchParams(location.search).get('month');
+      const r = m && m.match(/^(\d{4})-(\d{1,2})$/);
+      if(r){
+        const y = parseInt(r[1],10), mo = parseInt(r[2],10);
+        if(mo>=1 && mo<=12){ currentYear = y; currentMonth = mo-1; }
+      }
+    }catch(e){}
+  })();
+  // ◀▶で月を移動したら、アドレス欄のURLもその月に合わせる（そのままコピーして共有できる）
+  function syncMonthToUrl(){
+    try{
+      const u = new URL(location.href);
+      u.searchParams.set('month', `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`);
+      history.replaceState(null,'',u);
+    }catch(e){}
+  }
 
   async function loadEvents(){
     const q = query(collection(db,'events'), orderBy('date'));
@@ -455,8 +474,8 @@
     return cell;
   }
 
-  window.prevMonth=function(){currentMonth--;if(currentMonth<0){currentMonth=11;currentYear--;}renderCalendar();}
-  window.nextMonth=function(){currentMonth++;if(currentMonth>11){currentMonth=0;currentYear++;}renderCalendar();}
+  window.prevMonth=function(){currentMonth--;if(currentMonth<0){currentMonth=11;currentYear--;}syncMonthToUrl();renderCalendar();}
+  window.nextMonth=function(){currentMonth++;if(currentMonth>11){currentMonth=0;currentYear++;}syncMonthToUrl();renderCalendar();}
   window.filterDojo=function(dojo,btn){
     activeFilter=dojo;
     document.querySelectorAll('.dojo-filter .dojo-chip').forEach(b=>b.classList.remove('active'));
