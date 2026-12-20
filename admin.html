@@ -335,7 +335,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-18</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-20</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -1709,7 +1709,10 @@
       apl=null;return;
     }
     const dec={};
-    st.slots.forEach(s=>{const v=saved&&saved.days&&saved.days[s.g];dec[s.g]={ok:v?v.ok!==false:true,room:(v&&v.room)||s.room};});
+    st.slots.forEach(s=>{const v=saved&&saved.days&&saved.days[s.g];dec[s.g]={ok:v?v.ok!==false:true,room:(v&&v.room)||s.room};
+      // 2026-12-20 追加: 最初の件数（案の6件から減らせる）。確定済みなら、そのとき残した案のIDの数
+      const pl=st.plan[s.g]||[],kept=v&&v.ok!==false&&Array.isArray(v.ids)&&v.ids.length?pl.filter(i=>v.ids.map(Number).includes(Number(i))).length:pl.length;
+      dec[s.g].base=Math.max(Math.min(kept||pl.length,pl.length),Math.min(1,pl.length));});
     // 足す件数(管理者用の＋−で変える)。2026-12-06 決定: 2〜14日は見るだけ。足す分は15日21時・22:45に自動で全体を見て足すので、はじめは0件
     const order=await repoJson('plan/id_registered.json');
     st.slots.forEach(s=>{dec[s.g].n=0;});
@@ -1736,9 +1739,26 @@
 
   // 確定するときに、その日に入れるID（1日の案＋今の申込＋足す案）
   function aplIds(s,al){
-    const c=aplCur(s.g),set=new Set([...(apl.st.plan[s.g]||[]),...c.judo,...c.kenjo,...(((al||aplAlloc())[s.g])||[])]);
+    const c=aplCur(s.g),set=new Set([...aplPlanIds(s.g),...c.judo,...c.kenjo,...(((al||aplAlloc())[s.g])||[])]);
     return [...set];
   }
+  // ── 最初の件数の−＋(2026-12-20 追加)──
+  // まだ申し込んでいない日だけ、案の件数(6件)から1件まで減らせる。減らすときは案の後ろの番号から外す。
+  // 申込済みの日は減らせない(取消はしない決まり)。15日21時の自動では、見込みが80%に届かない日に足すことがある。
+  function aplPlanIds(g){const pl=apl.st.plan[g]||[],d=apl.dec[g];return pl.slice(0,d&&d.base!=null?d.base:pl.length);}
+  function aplCanBase(s){if(aplLocked())return false;const c=aplCur(s.g);return (apl.st.plan[s.g]||[]).length>1&&c.judo.length+c.kenjo.length===0;}
+  window.aplBase=function(g,k){
+    if(!apl)return;const s=apl.st.slots.find(x=>x.g===g);if(!s||!aplCanBase(s))return;
+    const d=apl.dec[g],max=(apl.st.plan[g]||[]).length;
+    d.base=Math.min(max,Math.max(1,d.base+k));if(!d.ok)d.ok=true;aplRender();
+  };
+  // 全日まとめて(2026-12-20 追加): まだ申し込んでいない日すべての最初の件数をそろえる(既定の6件を5件・4件に下げる検討用)
+  window.aplBaseAll=function(k){
+    if(!apl)return;const ss=apl.st.slots.filter(aplCanBase);if(!ss.length)return;
+    const cur=Math.max(...ss.map(s=>apl.dec[s.g].base));
+    const v=Math.max(1,cur+k);
+    ss.forEach(s=>{apl.dec[s.g].base=Math.min(v,(apl.st.plan[s.g]||[]).length);});aplRender();
+  };
   // ── 足す件数の＋−(2026-12-06 追加)──
   // 足すIDは、提案のIDを先に使い、足りない分は登録の新しいIDから選ぶ(1ID 4件まで・同じ日は1件まで。flow.py と同じ決まり)
   const APL_CAP=4;
@@ -1779,7 +1799,7 @@
 
   function aplRender(){
     const st=apl.st,ck=st.check,[y,m]=apl.ym.split('-').map(Number);
-    const nPlan=Object.values(st.plan).reduce((a,v)=>a+v.length,0);
+    const nPlan=st.slots.reduce((a,x)=>a+(apl.dec[x.g].ok?aplPlanIds(x.g).length:0),0);
     const nNow=Object.values((ck&&ck.current)||st.current||{}).reduce((a,v)=>a+v.length,0);
     const sm=new Date(Date.UTC(y,m-3,1)).getUTCMonth()+1;
     document.getElementById('aplHead').innerHTML=
@@ -1790,6 +1810,14 @@
       +(aplLocked()?`<div class="sp-warn">15日21時を過ぎたため、残りは自動で申し込んでいます。ここでの確定はできません。</div>`:'');
     let h='';
     const al=aplAlloc(),lock=aplLocked();
+    {const ss=st.slots.filter(aplCanBase);
+     if(ss.length){const bs=ss.map(s=>apl.dec[s.g].base),mx=Math.max(...bs),mn=Math.min(...bs),top=Math.max(...ss.map(s=>(st.plan[s.g]||[]).length));
+      document.getElementById('aplHead').insertAdjacentHTML('beforeend',
+        `<div class="sp-add" style="margin-top:10px"><span class="lbl">全日の最初の件数</span>`
+        +`<button ${mx<=1?'disabled':''} onclick="aplBaseAll(-1)" aria-label="全日1件減らす">−</button>`
+        +`<span class="num">${mn===mx?mx+'件':mn+'〜'+mx+'件'}</span>`
+        +`<button ${mn>=top?'disabled':''} onclick="aplBaseAll(1)" aria-label="全日1件増やす">＋</button></div>`
+        +`<div class="sp-hint">まだ申し込んでいない日すべてに効きます。日ごとの「最初の件数」で個別にも直せます。確定すると保存され、${new Date(Date.UTC(y,m-3,1)).getUTCMonth()+1}月1日まで何度でも直せます。</div>`);}}
     const nAdd=Object.values(al).reduce((a,v)=>a+v.length,0);
     if(ck&&!st.preview&&!lock)document.getElementById('aplHead').insertAdjacentHTML('beforeend',
       `<div class="sp-note" style="background:#eef5fd;border-left:4px solid #378ADD;padding:8px 12px;border-radius:6px;margin-top:6px;font-size:15px;line-height:1.7">`
@@ -1824,7 +1852,12 @@
             +(d.n>n&&d.ok?`<div class="sp-hint" style="color:#c53030">足せる番号が足りないため、${n}件までです</div>`:'');
         }
       }else{line1=ours?`申込済み${ours}件`:'まだ申し込んでいません';}
-      const planIds=st.plan[s.g]||[];
+      const planIds=aplPlanIds(s.g),planAll=(st.plan[s.g]||[]).length;
+      if(aplCanBase(s))line2+=`<div class="sp-add"><span class="lbl">最初の件数</span>`
+        +`<button ${d.base<=1?'disabled':''} onclick="aplBase('${s.g}',-1)" aria-label="1件減らす">−</button>`
+        +`<span class="num">${d.base}件</span>`
+        +`<button ${d.base>=planAll?'disabled':''} onclick="aplBase('${s.g}',1)" aria-label="1件増やす">＋</button></div>`
+        +(d.base<planAll?`<div class="sp-hint">案の${planAll}件から${planAll-d.base}件減らしています</div>`:'');
       ids=`${planIds.length}件（${planIds.join('・')}）`+(add.length?`<br>足す番号（${add.join('・')}）`:'');
       const roomSel=isSunAm?`<div class="sp-room ${aplRoomLocked()?'off':''}"><button class="${room==='judo'?'on':''}" onclick="aplRoom('${s.g}','judo')">柔</button><button class="${room==='kenjo'?'on':''}" onclick="aplRoom('${s.g}','kenjo')">柔剣</button></div>`:'';
       h+=`<div class="sp-day ${low?'low':''} ${d.ok?'':'no'}">
