@@ -590,7 +590,150 @@
       .hero p { line-height: 1.9; margin-bottom: 20px; }
       .hero p:last-of-type { margin-bottom: 28px; }
     }
-  </style>
+  
+    /* 2026-12-26 注意書きを赤枠でカレンダーの上に。1画面に収まるよう余白を調整 */
+    .sched-alert{margin:0 0 12px;padding:8px 14px;background:#fdeeee;border:1px solid #dfa39d;border-left:5px solid #a93226;border-radius:10px;color:#922b21;font-size:15px;font-weight:700;line-height:1.5}
+:root{--gold-text:#8a6508}
+.cal-wrap{max-width:none}
+#schedule .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-cell:nth-child(43).other-month,.cal-cell:nth-child(43).other-month~.cal-cell{display:none}
+/* ===== スケジュール：カレンダーとリストを1画面に ===== */
+#schedule{padding:26px 24px 30px;--rows:6;--chrome:330px;scroll-margin-top:64px}
+#schedule:has(.cal-cell:nth-child(43).other-month){--rows:5}
+#schedule .section-label{display:none}
+#schedule .section-title{margin-bottom:4px}
+#schedule .section-line{margin-bottom:16px}
+#schedule .sched-tabs{max-width:560px;margin:0 auto 12px}
+#schedule .sched-tab{font-size:16px;min-height:46px;padding:6px}
+#schedule .cal-header{position:relative;justify-content:center;margin-bottom:10px;min-height:44px}
+#schedule .cal-header h3{font-size:23px}
+#schedule .cal-nav{position:absolute;inset:0;display:flex;justify-content:space-between;pointer-events:none}
+#schedule .cal-nav button{pointer-events:auto;width:64px;height:44px;margin:0;padding:0;font-size:17px}
+#schedule .cal-grid{margin-bottom:12px}
+#schedule .cal-day-header{padding:4px 0;font-size:15px}
+#schedule .cal-cell{min-height:clamp(46px,calc((100svh - 64px - var(--chrome))/var(--rows)),104px);padding:3px 4px}
+#schedule .cal-date{font-size:15px;line-height:1.35;margin-bottom:1px}
+#schedule .cal-cell.today .cal-date{width:24px;height:24px}
+#schedule .cal-event{font-size:14px;line-height:1.35;padding:2px 7px;margin:0 0 2px;border-radius:5px;white-space:nowrap}
+#idxListBody{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
+#schedule .list-day-group{margin:0;border-radius:10px;box-shadow:none}
+#schedule .list-day-badge{width:56px;padding:4px}
+#schedule .list-day-body{padding:7px 12px}
+#schedule .list-card-head{margin:0;gap:6px;flex-wrap:nowrap}
+#schedule .list-card-detail{margin:0;font-size:15px}
+
+
+
+
+
+
+
+
+
+@media(max-width:900px){#schedule{--chrome:360px}#schedule .list-day-group{min-height:58px}}
+@media(max-width:900px) and (min-width:601px){#idxListBody{grid-template-columns:1fr 1fr}#schedule .cal-event{font-size:12.5px;padding:2px 3px}}
+@media(max-width:600px){
+ #schedule{padding:14px 12px 16px!important;--chrome:292px}
+ #schedule .section-title{font-size:21px;line-height:1.3;margin-bottom:2px}
+ #schedule .section-line{margin-bottom:8px}
+ #schedule .sched-tabs{margin-bottom:6px;gap:6px}#schedule .sched-tab{font-size:14.5px;min-height:44px}
+ #schedule .cal-header{margin-bottom:6px}#schedule .cal-header h3{font-size:20px}
+ #schedule .cal-grid,#idxListBody{margin-bottom:8px}
+ #schedule .cal-day-header{font-size:13px;padding:1px 0}
+ #schedule .cal-cell{padding:1px 2px}
+ #schedule .cal-date{font-size:13px;line-height:1.25;margin:0}
+ #schedule .cal-cell.today .cal-date{width:20px;height:18px;border-radius:9px}
+ #schedule .cal-event{font-size:11px;letter-spacing:-.3px;line-height:1.3;padding:1px 0;margin:0 0 1px;text-align:center;border-radius:4px;overflow:visible}
+ #schedule .cal-event .et{display:none}#schedule .cal-event .en{word-spacing:-3px}
+ #idxListBody{grid-template-columns:1fr 1fr!important;gap:5px!important}
+ #schedule .list-day-group{min-height:0}
+ #schedule .list-day-badge{width:36px;padding:2px}#schedule .list-day-badge .num{font-size:18px}#schedule .list-day-badge .dow{font-size:11px;margin:1px 0 0}
+ #schedule .list-day-body{padding:3px 7px}
+ #schedule .list-card-dojo-name{font-size:15px;line-height:1.35;letter-spacing:0;white-space:nowrap}#schedule .time-slot-badge{font-size:12px;padding:0 7px;line-height:1.5}
+ #schedule .list-card-detail{font-size:13.5px;line-height:1.35;white-space:nowrap}#schedule .list-card-detail .ic{display:none}
+ .sched-foot{gap:2px 10px}.dojo-times-btn{font-size:14px;padding:4px 16px}.sched-foot .sched-change-note{font-size:12px!important}
+ .dojo-times{grid-template-columns:1fr;gap:8px;margin-top:8px}.dt{display:grid;grid-template-columns:66px 1fr;align-items:center;padding:8px 14px}.dt b{font-size:16px}
+}
+@media(max-width:600px) and (max-height:700px){
+ #schedule{padding:7px 10px 8px!important;--chrome:206px}
+ #schedule .section-title{font-size:18px;margin:0;line-height:1.25}#schedule .section-line{display:none}
+ #schedule .sched-tabs{margin:3px auto 4px}#schedule .sched-tab{min-height:38px;border-radius:8px}
+ #schedule .cal-header{min-height:38px;margin-bottom:4px}#schedule .cal-nav button{height:38px}
+ #schedule .cal-cell{min-height:44px}
+}
+@media(min-width:901px) and (max-height:760px){#schedule{padding:14px 24px 18px;--chrome:270px}#schedule .section-title{font-size:25px;margin:0}#schedule .section-line{margin-bottom:10px;height:2px}
+ #schedule .cal-date{font-size:14px;line-height:1.2;margin:0}#schedule .cal-event{font-size:13px;padding:1px 6px;line-height:1.3;margin-bottom:1px}#schedule .cal-cell{padding:2px 4px}}
+
+#schedule .cal-cell.today .cal-date{margin-left:auto!important}
+@media(min-width:901px){#idxListBody{grid-template-columns:repeat(4,1fr)}}
+
+
+@media(max-width:600px){#schedule .cal-event{letter-spacing:-.2px}#schedule .cal-event .en{word-spacing:-2px}}
+@media(max-width:600px) and (max-height:640px){
+ #schedule{padding-top:5px!important;--chrome:200px}
+ #schedule .sched-tab{min-height:36px}#schedule .cal-header{min-height:34px;margin-bottom:3px}#schedule .cal-nav button{height:34px}
+ #schedule .cal-cell{min-height:42px;padding-top:0}#schedule .cal-date{line-height:1.15;font-size:12.5px}
+ #schedule .cal-event{line-height:1.2;margin-bottom:1px;padding:.5px 0}
+ #idxListBody{gap:4px!important}
+ #schedule .list-day-body{padding:1px 6px}#schedule .list-card-dojo-name{font-size:14px;line-height:1.2}#schedule .time-slot-badge{line-height:1.3;font-size:11.5px}#schedule .list-card-detail{font-size:13px;line-height:1.2}
+ #schedule .list-day-badge .num{font-size:16px}#schedule .list-day-badge .dow{font-size:10.5px;margin:0;line-height:1.2}
+}
+
+@media(max-width:600px){#schedule .cal-event{overflow:hidden;text-overflow:clip}#schedule .cal-event.special{white-space:normal;word-break:break-all;text-align:left;padding:1px 2px}}
+#schedule .list-card-dojo-name:only-child{white-space:normal!important}
+
+/* 変更の可能性の注意書き（赤枠） */
+#schedule .sched-alert{max-width:760px;margin:0 auto 10px;padding:7px 14px;background:#fdeeee;border:1px solid #dfa39d;border-left:5px solid #a93226;border-radius:10px;color:#922b21;font-size:15.5px;font-weight:700;line-height:1.5;text-align:center;text-wrap:pretty}
+#schedule{--chrome:384px}
+@media(max-width:900px){#schedule{--chrome:414px}#schedule .sched-alert{font-size:15px}}
+@media(max-width:600px){#schedule{--chrome:340px}#schedule .sched-alert{margin-bottom:6px;padding:4px 10px;font-size:13px;line-height:1.4;text-align:left;border-radius:8px}}
+@media(max-width:600px) and (max-height:700px){
+ #schedule{--chrome:252px}#schedule .sched-alert{margin-bottom:4px;padding:2px 8px;font-size:12.5px;line-height:1.35}
+ #idxListBody{gap:4px!important}#schedule .list-day-body{padding:1px 6px}#schedule .list-card-dojo-name{font-size:14px;line-height:1.2}#schedule .time-slot-badge{line-height:1.3;font-size:11.5px}#schedule .list-card-detail{font-size:13px;line-height:1.2}
+}
+@media(max-width:600px) and (max-height:640px){
+ #schedule{--chrome:236px;padding-top:4px!important}
+ #schedule .section-title{font-size:16.5px;line-height:1.2}
+ #schedule .sched-tabs{margin:2px auto 3px}#schedule .sched-tab{min-height:34px;padding:2px 6px}
+ #schedule .sched-alert{font-size:12px;line-height:1.3;padding:1px 8px;margin-bottom:2px}
+ #schedule .cal-header{min-height:32px;margin-bottom:2px}#schedule .cal-nav button{height:32px}
+ #schedule .cal-cell{min-height:32px}
+ #idxListBody{gap:2.5px!important}#schedule .list-card-dojo-name{font-size:13.5px;line-height:1.15}#schedule .list-card-detail{font-size:12.5px;line-height:1.15}
+ #schedule .list-day-body{padding:0 6px}#schedule .list-day-badge{padding:0 2px}#schedule .list-day-badge .num{font-size:15px;line-height:1.15}#schedule .list-day-badge .dow{font-size:10px;line-height:1.1}
+}
+@media(min-width:901px) and (max-height:760px){
+ #schedule{padding:8px 24px 14px;--chrome:300px}#schedule .section-title{font-size:21px;line-height:1.3}#schedule .section-line{display:none}
+ #schedule .sched-tabs{margin:4px auto 8px}#schedule .sched-tab{min-height:42px}#schedule .sched-alert{font-size:14px;padding:3px 12px;margin-bottom:6px}
+ #schedule .cal-header{min-height:40px;margin-bottom:6px}#schedule .cal-nav button{height:40px}#schedule .cal-day-header{padding:1px 0}
+}
+
+@media(max-width:600px){#idxListBody{gap:4px!important}}
+@media(max-width:600px) and (max-height:700px){#idxListBody{gap:3px!important}#schedule .list-card-dojo-name{font-size:13.5px;line-height:1.15}#schedule .list-card-detail{line-height:1.15}#schedule .list-day-badge .num{font-size:15.5px;line-height:1.15}#schedule .list-day-badge .dow{font-size:10.5px;line-height:1.1;margin:0}#schedule .list-day-badge{padding:0 2px}}
+@media(max-width:600px) and (max-height:640px){#idxListBody{gap:2.5px!important}}
+@media(min-width:601px) and (max-width:900px){#schedule .list-day-group{min-height:52px}#schedule .list-day-body{padding:4px 12px}}
+@media(min-width:601px) and (max-width:800px){#schedule .cal-event{font-size:12px;padding:2px 1px;letter-spacing:-.4px}#schedule .cal-cell{padding:3px 2px}#schedule .cal-event .en{word-spacing:-1px}}
+
+
+/* 稽古時間のカードと道場の切り替えを、小さくまとめる */
+#schedule .mini-regular-grid{gap:8px;margin-bottom:8px}#schedule .mini-regular-card{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 10px;padding:5px 6px}
+#schedule .mini-dojo,#schedule .mini-time{font-size:14px;line-height:1.5}#schedule .mini-day{font-size:13px;line-height:1.6;color:var(--navy)}
+#schedule .dojo-filter{justify-content:center;gap:8px;margin-bottom:8px}#schedule .dojo-chip{font-size:14px;padding:4px 16px;min-height:34px}
+#schedule{--chrome:480px}
+@media(max-width:900px){#schedule{--chrome:470px}}
+@media(max-width:600px){#schedule{--chrome:392px}#schedule .mini-regular-grid{gap:5px;margin-bottom:5px}#schedule .mini-regular-card{gap:0 5px;padding:3px 2px}#schedule .mini-dojo,#schedule .mini-time{font-size:12px;line-height:1.4}#schedule .mini-day{font-size:11.5px;line-height:1.45}
+ #schedule .dojo-filter{flex-wrap:nowrap;gap:5px;margin-bottom:5px}#schedule .dojo-chip{flex:1;padding:2px 0;font-size:13px;min-height:32px}}
+@media(max-width:600px) and (max-height:700px){#schedule{--chrome:320px}}
+@media(max-width:600px) and (max-height:640px){#schedule{--chrome:304px}#schedule .mini-regular-grid,#schedule .dojo-filter{margin-bottom:3px}#schedule .mini-regular-card{padding:1px 2px}#schedule .mini-dojo,#schedule .mini-time{font-size:11.5px;line-height:1.3}#schedule .dojo-chip{min-height:28px;padding:0}#schedule .sched-tab{min-height:32px}#schedule .cal-header{min-height:30px}#schedule .cal-nav button{height:30px}}
+@media(min-width:901px) and (max-height:760px){#schedule{--chrome:352px}#schedule .mini-regular-grid,#schedule .dojo-filter{margin-bottom:5px}#schedule .mini-regular-card{padding:2px 6px}#schedule .dojo-chip{min-height:30px;padding:2px 16px}#schedule .sched-tab{min-height:38px}}
+
+@media(max-width:600px) and (min-height:701px){#schedule .list-day-group{min-height:0}#schedule .list-day-body{padding:3px 9px}}
+/* 横向きのiPad・PC：切り替えと道場の絞り込みを1列に並べる */
+@media(min-width:901px){#schedule .sched-tabs{max-width:none;width:calc(100% - 450px);margin-left:0;margin-right:0}#schedule .dojo-filter{width:430px;flex-wrap:nowrap;justify-content:flex-end;align-items:center;margin-left:auto;height:44px;margin-top:-54px;margin-bottom:10px}#schedule .sched-tabs{height:44px;margin-bottom:10px}}
+@media(min-width:901px) and (max-height:760px){#schedule .sched-tabs{height:38px;margin-bottom:6px}#schedule .dojo-filter{height:38px;margin-top:-44px;margin-bottom:6px}}
+@media(max-width:600px) and (min-height:701px){#schedule .list-day-badge .num{font-size:16px;line-height:1.15}#schedule .list-day-badge .dow{line-height:1.15;margin:0}#schedule .list-card-dojo-name,#schedule .list-card-detail{line-height:1.2}#schedule .list-day-badge{padding:1px 2px}}
+@media(max-width:600px){#schedule .mini-time{flex-basis:100%;text-align:center}}
+@media(min-width:901px) and (min-height:761px){#schedule{padding-top:12px}}
+</style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -796,6 +939,7 @@
       <button class="dojo-chip fujisawa active" onclick="filterDojo('藤沢',this)">藤沢</button>
     </div>
 
+    <p class="sched-alert">※スケジュールは予告なく変更になる可能性がありますので、予めご了承ください。</p>
     <div class="cal-wrap sched-view active" id="idxViewCalendar">
       <div class="cal-header">
         <h3 id="calTitle">読み込み中...</h3>
@@ -822,7 +966,6 @@
       </div>
     </div>
 
-    <p class="sched-change-note" style="font-size:12.5px;color:var(--gray);line-height:1.8;margin:16px 0 8px;">※スケジュールは予告なく変更になる可能性がありますので、予めご了承ください。</p>
 
     <div class="cal-more-link">
       <a href="schedule.html#regular-schedule" class="btn-outline" style="color:var(--navy);border-color:var(--border);">定期稽古スケジュールも見る</a>
@@ -1193,7 +1336,7 @@
       const eveCls=timeToneClass(ev.start);
       const evDiv=document.createElement('div');evDiv.className=`cal-event ${cls}${eveCls}`;
       const dispText=ev.dojo?`${ev.start} ${ev.title}`:(ev.memo||ev.title);
-      evDiv.textContent=dispText.substring(0,12);
+      evDiv.title=dispText; if(ev.dojo){const a=document.createElement('span');a.className='et';a.textContent=ev.start+' ';const n=document.createElement('span');n.className='en';n.textContent=String(ev.title).substring(0,8);evDiv.append(a,n);}else evDiv.textContent=dispText.substring(0,12);
       cell.appendChild(evDiv);
     });
     return cell;
