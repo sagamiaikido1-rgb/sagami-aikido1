@@ -335,7 +335,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-20</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-27</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -826,11 +826,11 @@
         </p>
         <table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.6;margin-bottom:12px;">
           <tr style="background:#1a1a2e;color:#fff;"><th style="padding:7px 8px;text-align:left;width:24%;">いつ</th><th style="padding:7px 8px;text-align:left;">自動で行うこと</th><th style="padding:7px 8px;text-align:left;width:30%;">代表が行うこと</th></tr>
-          <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">1日 0時すぎ</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">空き状況を読み、各枠6件の案を作ってメール（まだ申し込まない）</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">○×（日曜朝は柔／柔剣も）を付けて確定。2、3日遅れてもよい</td></tr>
+          <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">1日 0時すぎ</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">空き状況を読み、各枠6件の案を作ってメール（まだ申し込まない）</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">○×（日曜朝は「うち柔剣道場」の件数も）を付けて確定。2、3日遅れてもよい</td></tr>
           <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">確定のあと</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">30分ほどで反映（○の日の足りない分を申し込む）</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">—</td></tr>
-          <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">2〜14日 18時</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">件数を読む。見込みが80%を切った日があればお知らせのメール</td><td style="padding:7px 8px;border-bottom:1px solid #eee;"><b>見るだけ</b>（稽古が要らない日の×、柔／柔剣を変えるときだけ確定）</td></tr>
+          <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">2〜14日 18時</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">件数を読む。見込みが80%を切った日があればお知らせのメール</td><td style="padding:7px 8px;border-bottom:1px solid #eee;"><b>見るだけ</b>（稽古が要らない日の×、柔剣道場の件数を変えるときだけ確定）</td></tr>
           <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">15日 9時・15時</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">締切の日なので、件数を読み直す</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">—</td></tr>
-          <tr style="background:#fff3d6;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">15日 18時すぎ</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">件数を読み直し、日ごとの「＋0〜上限」と見込みを載せたメールを送る</td><td style="padding:7px 8px;border-bottom:1px solid #eee;"><b>18:30までに、日ごとに足す件数（1日9件まで）を決めて確定</b>。柔／柔剣もここまで</td></tr>
+          <tr style="background:#fff3d6;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">15日 18時すぎ</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">件数を読み直し、日ごとの「＋0〜上限」と見込みを載せたメールを送る</td><td style="padding:7px 8px;border-bottom:1px solid #eee;"><b>18:30までに、日ごとに足す件数（1日9件まで）を決めて確定</b>。柔剣道場の件数もここまで</td></tr>
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">15日 21時</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">代表が決めた件数で申し込む（確定から30分ほどで先に申し込み済みのこともある）。決まらなかった日は提案のとおり</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">メールを見るだけ</td></tr>
           <tr style="background:#f8f6f1;"><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">15日 21:30・22:30・23:10</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">18時すぎより他団体が増えた日は、見込みに関係なく<b>9件まで自動で足す</b>（足したときだけメール）</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">メールを見るだけ</td></tr>
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">15日 23:59</td><td style="padding:7px 8px;border-bottom:1px solid #eee;" colspan="2">申込の締切</td></tr>
@@ -847,11 +847,11 @@
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">3</div>
-            <div style="font-size:14px;line-height:1.7;">日曜朝は「柔」「柔剣」を選べます（15日18:30まで）。柔道場で申し込む日は、柔道場と柔剣道場への申込を他団体に数えます（剣道場だけの申込とはぶつからない）。柔剣道場で申し込む日は、剣道場への申込も数えます</div>
+            <div style="font-size:14px;line-height:1.7;">日曜朝は、件数のうち何件を柔剣道場で申し込むかを「うち柔剣道場 ［−］○件［＋］」で選べます（残りは柔道場。15日18:30まで）。画面の上の「日曜朝すべて」で、まとめて変えられます。15日に足す分は柔道場に入ります。柔道場で申し込む日（両方に分ける日も）は、柔道場と柔剣道場への申込を他団体に数えます（剣道場だけの申込とはぶつからない）。全部を柔剣道場で申し込む日は、剣道場への申込も数えます</div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">4</div>
-            <div style="font-size:14px;line-height:1.7;"><b>15日</b>は、日ごとに「足す ［−］○件［＋］」で件数を選び（はじめは提案の件数。1日9件まで）、見込みを見ながら決めて「確定する」→「OK」（18:30まで）。それ以外の日は、×や柔／柔剣を変えたときだけ確定します</div>
+            <div style="font-size:14px;line-height:1.7;"><b>15日</b>は、日ごとに「足す ［−］○件［＋］」で件数を選び（はじめは提案の件数。1日9件まで）、見込みを見ながら決めて「確定する」→「OK」（18:30まで）。それ以外の日は、×や柔剣道場の件数を変えたときだけ確定します</div>
           </div>
         </div>
         <div style="font-size:13px;background:#f8f8f8;border-radius:6px;padding:10px 14px;margin-top:12px;line-height:1.9;">
@@ -860,7 +860,7 @@
           ・見込み＝連盟の件数÷（連盟＋他団体）。他団体は、柔道場で申し込む日は柔道場の表の数（柔道場＋柔剣道場の申込）、柔剣道場で申し込む日は柔剣道場の表の数（剣道場も含む）で数える<br>・見込みの目安は80%（届かなくてもよい）。1つの日に入れる連盟の申込は9件まで（柔道場＋柔剣道場）<br>・2〜14日はお知らせだけ。15日18:30までに代表が足す件数を決める。予備を使い切ることはしない<br>・15日18時すぎより他団体が増えた日は、締切前（21:30・22:30・23:10）に9件まで自動で足す<br>
           ・IDは登録の新しい順に使う（17・18→15・16→6・7・8・12・14→9〜11→1〜5・13）<br>
           ・総合体育館で1IDあたり4件まで（18IDで最大72件）。同じIDは同じ日に1件まで<br>
-          ・取消は、申込済みの日曜朝を柔剣道場に切り替えるときだけ
+          ・取消は、申込済みの日曜朝で柔道場と柔剣道場の件数を変えるときだけ（変える分だけ取り消して申し込み直す）
         </div>
         <div style="background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;border-radius:0 6px 6px 0;margin-top:12px;font-size:13px;line-height:1.8;">
           🛟 <b>うまくいかないとき（予備の手順）</b><br>メールの案を見ながら、各IDで施設予約サイトから手で申し込みます。<b>締切の15日 23:59</b>までに済ませてください。
@@ -1647,8 +1647,8 @@
 
   // ── 抽選申込（茅ヶ崎・総合体育館）2026-11-19 決定の新しい流れ ──
   // 自動処理(aikido-chigasaki-monitor の flow.py)が plan/flow_YYYY-MM.json に案と見込みを置く。
-  // 代表は日ごとに ○×（日曜朝は 柔／柔剣 も）を付けて確定するだけ。ID は（ ）で添えるだけ。
-  // 確定 → lottery_requests/{年月} の days = {稽古枠: {ok, room, ids}} → 登録処理が30分以内に申し込む。
+  // 代表は日ごとに ○×（日曜朝は うち柔剣道場の件数 も）を付けて確定するだけ。ID は（ ）で添えるだけ。
+  // 確定 → lottery_requests/{年月} の days = {稽古枠: {ok, room, ids, kenjo}} → 登録処理が30分以内に申し込む。
   // 15日21時に未承認の分、22:45 に残りの予備を自動で登録する（flow.py）。
   const APL_TARGET=0.80,APL_SLOT_MAX=9;   // 2026-12-09: 目安80%（届かなくてもよい）・1枠9件まで
   let apl=null;   // {ym, st, doc, names, dec:{g:{ok,room}}}
@@ -1712,7 +1712,10 @@
     st.slots.forEach(s=>{const v=saved&&saved.days&&saved.days[s.g];dec[s.g]={ok:v?v.ok!==false:true,room:(v&&v.room)||s.room};
       // 2026-12-20 追加: 最初の件数（案の6件から減らせる）。確定済みなら、そのとき残した案のIDの数
       const pl=st.plan[s.g]||[],kept=v&&v.ok!==false&&Array.isArray(v.ids)&&v.ids.length?pl.filter(i=>v.ids.map(Number).includes(Number(i))).length:pl.length;
-      dec[s.g].base=Math.max(Math.min(kept||pl.length,pl.length),Math.min(1,pl.length));});
+      dec[s.g].base=Math.max(Math.min(kept||pl.length,pl.length),Math.min(1,pl.length));
+      // 2026-12-27 追加: 日曜朝は「うち柔剣道場」の件数を選べる（残りは柔道場）
+      const c0=((st.check&&st.check.current)||st.current||{}),nk=(c0[s.g+' 柔剣']||[]).length;
+      dec[s.g].kj=s.room==='kenjo'||(v&&v.room==='kenjo')?99:(v&&Array.isArray(v.kenjo)?v.kenjo.length:nk);});
     // 足す件数(管理者用の＋−で変える)。2026-12-06 決定: 2〜14日は見るだけ。足す分は15日21時・22:45に自動で全体を見て足すので、はじめは0件
     const order=await repoJson('plan/id_registered.json');
     st.slots.forEach(s=>{dec[s.g].n=0;});
@@ -1721,7 +1724,31 @@
       apl.manual=true;
       st.slots.forEach(s=>{const r=aplRow(s.g);dec[s.g].n=(r&&r.add)?r.add.length:0;});
     }
+    st.slots.forEach(aplSync);
     aplRender();
+  };
+  // ── 日曜朝の「うち柔剣道場」(2026-12-27 追加)──
+  // 0件＝全部柔道場、全件＝全部柔剣道場、その間は両方に分けて申し込む。15日に足す分は柔道場（全部柔剣道場の日は柔剣道場）
+  function aplBaseIds(s){const c=aplCur(s.g);return [...new Set([...aplPlanIds(s.g),...c.judo,...c.kenjo])];}
+  function aplSync(s){   // 件数を範囲に収め、部屋（judo＝柔道場か両方 / kenjo＝全部柔剣道場）を決める
+    const d=apl.dec[s.g],t=aplBaseIds(s).length;
+    d.kj=s.room==='kenjo'?t:Math.max(0,Math.min(d.kj||0,t));d.room=t>0&&d.kj===t?'kenjo':'judo';
+  }
+  function aplKenjoIds(s,ids){   // 柔剣道場に入れるID。今入っているID → 前に確定したID → 案の先頭（新しいID）の順
+    const d=apl.dec[s.g];if(d.room==='kenjo')return ids||aplBaseIds(s);
+    const base=aplBaseIds(s),v=apl.doc&&apl.doc.days&&apl.doc.days[s.g];
+    const o=[...aplCur(s.g).kenjo,...((v&&v.kenjo)||[]).map(Number),...base].filter(i=>base.includes(i));
+    return [...new Set(o)].slice(0,d.kj);
+  }
+  function aplCanKj(s){return s.kind==='日曜朝'&&s.room!=='kenjo'&&!aplRoomLocked();}
+  window.aplKj=function(g,k){
+    if(!apl)return;const s=apl.st.slots.find(x=>x.g===g);if(!s||!aplCanKj(s)){showToast('柔剣道場の件数の変更は15日18:30までです');return;}
+    apl.dec[g].kj+=k;if(!apl.dec[g].ok)apl.dec[g].ok=true;aplSync(s);aplRender();
+  };
+  window.aplKjAll=function(k){
+    if(!apl)return;const ss=apl.st.slots.filter(s=>aplCanKj(s)&&apl.dec[s.g].ok);if(!ss.length)return;
+    const v=Math.max(0,Math.max(...ss.map(s=>apl.dec[s.g].kj))+k);
+    ss.forEach(s=>{apl.dec[s.g].kj=v;aplSync(s);});aplRender();
   };
 
   // その日の今の申込（部屋ごと）
@@ -1750,14 +1777,14 @@
   window.aplBase=function(g,k){
     if(!apl)return;const s=apl.st.slots.find(x=>x.g===g);if(!s||!aplCanBase(s))return;
     const d=apl.dec[g],max=(apl.st.plan[g]||[]).length;
-    d.base=Math.min(max,Math.max(1,d.base+k));if(!d.ok)d.ok=true;aplRender();
+    const all=d.room==='kenjo';d.base=Math.min(max,Math.max(1,d.base+k));if(all)d.kj=99;aplSync(s);if(!d.ok)d.ok=true;aplRender();
   };
   // 全日まとめて(2026-12-20 追加): まだ申し込んでいない日すべての最初の件数をそろえる(既定の6件を5件・4件に下げる検討用)
   window.aplBaseAll=function(k){
     if(!apl)return;const ss=apl.st.slots.filter(aplCanBase);if(!ss.length)return;
     const cur=Math.max(...ss.map(s=>apl.dec[s.g].base));
     const v=Math.max(1,cur+k);
-    ss.forEach(s=>{apl.dec[s.g].base=Math.min(v,(apl.st.plan[s.g]||[]).length);});aplRender();
+    ss.forEach(s=>{const d=apl.dec[s.g];if(d.room==='kenjo')d.kj=99;d.base=Math.min(v,(apl.st.plan[s.g]||[]).length);aplSync(s);});aplRender();
   };
   // ── 足す件数の＋−(2026-12-06 追加)──
   // 足すIDは、提案のIDを先に使い、足りない分は登録の新しいIDから選ぶ(1ID 4件まで・同じ日は1件まで。flow.py と同じ決まり)
@@ -1818,12 +1845,20 @@
         +`<span class="num">${mn===mx?mx+'件':mn+'〜'+mx+'件'}</span>`
         +`<button ${mn>=top?'disabled':''} onclick="aplBaseAll(1)" aria-label="全日1件増やす">＋</button></div>`
         +`<div class="sp-hint">まだ申し込んでいない日すべてに効きます。日ごとの「最初の件数」で個別にも直せます。確定すると保存され、${new Date(Date.UTC(y,m-3,1)).getUTCMonth()+1}月1日まで何度でも直せます。</div>`);}}
+    {const ss=st.slots.filter(s=>aplCanKj(s)&&apl.dec[s.g].ok);
+     if(ss.length){const ks=ss.map(s=>apl.dec[s.g].kj),mx=Math.max(...ks),mn=Math.min(...ks),top=Math.max(...ss.map(s=>aplBaseIds(s).length));
+      document.getElementById('aplHead').insertAdjacentHTML('beforeend',
+        `<div class="sp-add" style="margin-top:10px"><span class="lbl">日曜朝すべて：うち柔剣道場</span>`
+        +`<button ${mx<=0?'disabled':''} onclick="aplKjAll(-1)" aria-label="日曜朝すべて柔剣道場を1件減らす">−</button>`
+        +`<span class="num">${mn===mx?mx+'件':mn+'〜'+mx+'件'}</span>`
+        +`<button ${mn>=top?'disabled':''} onclick="aplKjAll(1)" aria-label="日曜朝すべて柔剣道場を1件増やす">＋</button></div>`
+        +`<div class="sp-hint">最初の件数のうち、柔剣道場で申し込む件数です（残りは柔道場）。日ごとにも直せます。</div>`);}}
     const nAdd=Object.values(al).reduce((a,v)=>a+v.length,0);
     if(ck&&!st.preview&&!lock)document.getElementById('aplHead').insertAdjacentHTML('beforeend',
       `<div class="sp-note" style="background:#eef5fd;border-left:4px solid #378ADD;padding:8px 12px;border-radius:6px;margin-top:6px;font-size:15px;line-height:1.7">`
       +(aplJstNow()<aplDeadline(apl.ym,15,0)
         ?`<b>${m}月分の申込の締切は${sm}月15日です。${sm}月14日までは見るだけで大丈夫です。</b>赤い枠の日も、確定の操作はいりません。締切日の${sm}月15日の18時すぎに、日ごとに足す件数を決めていただくメールをお送りします。<br>`
-         +`稽古が要らない日（×）や、柔／柔剣を変えたい日があるときだけ、直して「確定する」を押してください。</div>`
+         +`稽古が要らない日（×）や、柔剣道場の件数を変えたい日があるときだけ、直して「確定する」を押してください。</div>`
         :`<b>今日（${sm}月15日）は${m}月分の申込の締切日です。18:30までに、日ごとに足す件数を決めて「確定する」を押してください。</b><br>`
          +`1つの日に入れる連盟の申込は<b>${APL_SLOT_MAX}件まで</b>です。見込みは80%が目安ですが、届かなくてもかまいません。＋−で件数を変えると、見込みがその場で変わります（はじめは提案の件数）。18:30までに決まらなかった日は、21時に提案のとおり申し込みます。そのあと他団体が増えた日は、締切前に9件まで自動で足します。</div>`)
       +`<div class="sp-sub">予備 <b>${apl.left+nAdd}件</b>${nAdd?`（足す予定${nAdd}件・そのあと${apl.left}件）`:''}　`
@@ -1858,10 +1893,16 @@
         +`<span class="num">${d.base}件</span>`
         +`<button ${d.base>=planAll?'disabled':''} onclick="aplBase('${s.g}',1)" aria-label="1件増やす">＋</button></div>`
         +(d.base<planAll?`<div class="sp-hint">案の${planAll}件から${planAll-d.base}件減らしています</div>`:'');
-      ids=`${planIds.length}件（${planIds.join('・')}）`+(add.length?`<br>足す番号（${add.join('・')}）`:'');
-      const roomSel=isSunAm?`<div class="sp-room ${aplRoomLocked()?'off':''}"><button class="${room==='judo'?'on':''}" onclick="aplRoom('${s.g}','judo')">柔</button><button class="${room==='kenjo'?'on':''}" onclick="aplRoom('${s.g}','kenjo')">柔剣</button></div>`:'';
+      const kIds=isSunAm?aplKenjoIds(s):[],bIds=aplBaseIds(s),jIds=bIds.filter(i=>!kIds.includes(i));
+      if(isSunAm)line2+=`<div class="sp-add"><span class="lbl">うち柔剣道場</span>`
+        +`<button ${!aplCanKj(s)||d.kj<=0?'disabled':''} onclick="aplKj('${s.g}',-1)" aria-label="柔剣道場を1件減らす">−</button>`
+        +`<span class="num">${d.kj}件</span>`
+        +`<button ${!aplCanKj(s)||d.kj>=bIds.length?'disabled':''} onclick="aplKj('${s.g}',1)" aria-label="柔剣道場を1件増やす">＋</button></div>`
+        +(s.room==='kenjo'?`<div class="sp-hint">柔道場が×のため、柔剣道場だけです</div>`:'');
+      ids=(isSunAm?[jIds.length?`柔道場${jIds.length}件（${jIds.join('・')}）`:'',kIds.length?`柔剣道場${kIds.length}件（${kIds.join('・')}）`:''].filter(Boolean).join('<br>')
+        :`${planIds.length}件（${planIds.join('・')}）`)+(add.length?`<br>足す番号（${add.join('・')}）`:'');
       h+=`<div class="sp-day ${low?'low':''} ${d.ok?'':'no'}">
-        <div class="sp-top"><div class="sp-name">${aplDay(s.g)}${s.kind==='日曜夜'?'<span class="sp-tag">朝が×のため夜</span>':''}</div>${roomSel}</div>
+        <div class="sp-top"><div class="sp-name">${aplDay(s.g)}${s.kind==='日曜夜'?'<span class="sp-tag">朝が×のため夜</span>':''}</div></div>
         <div class="sp-line">${line1}</div>${line2}
         <div class="sp-bottom"><div class="sp-ids">${ids}</div>
           <div class="sp-ox"><button class="${d.ok?'on-o':''}" onclick="aplOx('${s.g}',true)">○</button><button class="${d.ok?'':'on-x'}" onclick="aplOx('${s.g}',false)">×</button></div></div>
@@ -1872,19 +1913,20 @@
     const gc=document.getElementById('aplGoCard');gc.style.display='block';
     const btn=document.getElementById('aplGo'),dis=aplLocked();
     btn.disabled=dis;btn.style.opacity=dis?.5:1;
-    document.getElementById('aplGoNote').textContent=dis?'':(st.preview?`確定した内容は保存され、${sm}月1日0時すぎから順に申し込みます。それまでは何度でも直せます。`:(aplDecideDay()?`日ごとに足す件数を選んで、18:30までに確定してください。確定から30分ほどで申し込みます。1つの日は${APL_SLOT_MAX}件までです。×の日は申し込みません。`:'確定は、稽古が要らない日（×）や柔／柔剣を変えたときだけで大丈夫です。30分ほどで反映します。×の日は申し込みません。足す件数は、15日の18時すぎに決めていただきます。'));
+    document.getElementById('aplGoNote').textContent=dis?'':(st.preview?`確定した内容は保存され、${sm}月1日0時すぎから順に申し込みます。それまでは何度でも直せます。`:(aplDecideDay()?`日ごとに足す件数を選んで、18:30までに確定してください。確定から30分ほどで申し込みます。1つの日は${APL_SLOT_MAX}件までです。×の日は申し込みません。`:'確定は、稽古が要らない日（×）や柔剣道場の件数を変えたときだけで大丈夫です。30分ほどで反映します。×の日は申し込みません。足す件数は、15日の18時すぎに決めていただきます。'));
     document.getElementById('aplStatus').innerHTML=aplStatusText(apl.doc);
   }
   window.aplOx=function(g,ok){if(!apl)return;apl.dec[g].ok=ok;aplRender();};
-  window.aplRoom=function(g,room){if(!apl)return;if(aplRoomLocked()){showToast('柔／柔剣の切り替えは15日18:30までです');return;}apl.dec[g].room=room;aplRender();};
 
   window.submitDays=async function(){
     if(!apl||aplLocked())return;
     const days={};let nOk=0,nNo=0;
     const al=aplAlloc();let nAdd=0;
-    apl.st.slots.forEach(s=>{const d=apl.dec[s.g];days[s.g]={ok:d.ok,room:d.room,ids:d.ok?aplIds(s,al):[]};nAdd+=d.ok?(al[s.g]||[]).length:0;d.ok?nOk++:nNo++;});
-    const kenjo=apl.st.slots.filter(s=>apl.dec[s.g].ok&&apl.dec[s.g].room==='kenjo').map(s=>aplDay(s.g));
-    if(!confirm(`○ ${nOk}日を申し込みます（× ${nNo}日）。`+(nAdd?`\n足す件数：合計${nAdd}件`:'')+(kenjo.length?`\n柔剣道場：${kenjo.join('、')}`:'')+'\nよろしいですか？'))return;
+    apl.st.slots.forEach(s=>{const d=apl.dec[s.g];days[s.g]={ok:d.ok,room:d.room,ids:d.ok?aplIds(s,al):[],kenjo:d.ok&&s.kind==='日曜朝'?aplKenjoIds(s,aplIds(s,al)):[]};nAdd+=d.ok?(al[s.g]||[]).length:0;d.ok?nOk++:nNo++;});
+    const kenjo=apl.st.slots.filter(s=>days[s.g].kenjo.length).map(s=>`${aplDay(s.g)}${days[s.g].kenjo.length}件`);
+    // 申込済みのIDの部屋が変わる分は、取り消して申し込み直す
+    const nMove=apl.st.slots.reduce((a,s)=>{const c=aplCur(s.g),v=days[s.g];return a+(v.ok?c.judo.filter(i=>v.kenjo.includes(i)).length+c.kenjo.filter(i=>!v.kenjo.includes(i)).length:0);},0);
+    if(!confirm(`○ ${nOk}日を申し込みます（× ${nNo}日）。`+(nAdd?`\n足す件数：合計${nAdd}件`:'')+(kenjo.length?`\n柔剣道場：${kenjo.join('、')}`:'')+(nMove?`\n部屋を変えるため、申込済みの${nMove}件を取り消して申し込み直します`:'')+'\nよろしいですか？'))return;
     const btn=document.getElementById('aplGo');btn.disabled=true;btn.textContent='保存中...';
     try{
       await setDoc(doc(db,'lottery_requests',apl.ym),{
