@@ -264,7 +264,22 @@
     @media (max-width: 768px) {
       #backToTop { right: 14px; bottom: 14px; width: 42px; height: 42px; font-size: 18px; }
     }
-  </style>
+  
+.jk-link{color:#8a6508;font-weight:700;text-decoration:underline;white-space:nowrap}
+.jk{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);margin:14px 0 10px;color:var(--navy)}
+.jk th,.jk td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--border);font-size:16px;font-weight:600;white-space:nowrap}
+.jk thead th{background:var(--navy);color:#fff;font-size:15px}.jk small{display:block;font-size:12px;font-weight:400;opacity:.85}
+.jk tr>th[scope=row] b{font-size:17px;margin-right:8px}.jk tr>th[scope=row] span{font-size:14px;font-weight:700}
+.jk .jk-d th{color:#fff;text-align:left;padding:6px 14px}.jk .jk-d i{font-style:normal;font-size:13px;border:1px solid #fff;border-radius:99px;padding:1px 10px}
+.c1 .jk-d th{background:#0f7a57}.c2 .jk-d th{background:#1c66b8}.c3 .jk-d th{background:#c2461a}.c4 .jk-d th{background:#7446c4}
+.jk .alt th,.jk .alt td{color:#5c6070;font-weight:400;background:#faf9f6}.jk .alt th span{font-weight:400}
+#keiko-jikan{scroll-margin-top:84px}
+@media(max-width:600px){.jk th,.jk td{padding:4px 3px;font-size:14.5px}.jk thead th{font-size:13.5px}.jk small{font-size:11px}.jk tr>th[scope=row] b{margin-right:5px;font-size:15.5px}.jk tr>th[scope=row] span{font-size:13px}.jk .jk-d th{padding:3px 10px}#keiko-jikan{margin-bottom:10px}#keiko-jikan+.lead-text{line-height:1.6;margin-bottom:8px}}
+
+    /* 2026-12-26 問い合わせ欄に直接来たとき：右下のボタンでトップページへ戻る */
+    #backToTop.to-home{width:auto;height:44px;border-radius:999px;padding:0 18px;font-size:14.5px;font-weight:700;white-space:nowrap}
+    @media(max-width:600px){#backToTop.to-home{height:40px;padding:0 13px;font-size:13.5px}#backToTop.to-home .th-l{display:none}}
+</style>
 </head>
 <body>
 
@@ -356,63 +371,15 @@
   </div>
 
   <!-- 稽古時間の詳細 -->
-  <h2 class="section-heading">稽古時間</h2>
-  <p class="lead-text">道場ごとに曜日・稽古時間・クラス編成が異なります。<br>下記の曜日・稽古時間帯を参照ください。</p>
-
-  <div class="timetable-block">
-    <div class="timetable-head">
-      <div class="timetable-dot chigasaki"></div>
-      <div class="timetable-title">茅ヶ崎合気会（茅ヶ崎道場）</div>
-      <span class="timetable-badge">原則は日曜朝・水曜夜</span>
-    </div>
-    <div class="day-block">
-      <div class="day-block-label">日曜日</div>
-      <div class="day-block-classes">
-        <div class="day-class-row"><span class="day-class-main"><span class="day-class-name">子供・入門クラス</span><span class="day-class-desc">大人の初心者も歓迎</span></span><span class="day-class-time">09:30 〜 10:30</span></div>
-        <div class="day-class-row"><span class="day-class-name">一般クラス（15歳以上）</span><span class="day-class-time">10:30 〜 11:30</span></div>
-      </div>
-    </div>
-    <div class="day-block">
-      <div class="day-block-label">水曜日</div>
-      <div class="day-block-classes">
-        <div class="day-class-row"><span class="day-class-main"><span class="day-class-name">子供・入門クラス</span><span class="day-class-desc">大人の初心者も歓迎</span></span><span class="day-class-time">18:30 〜 19:30</span></div>
-        <div class="day-class-row"><span class="day-class-name">一般クラス（15歳以上）</span><span class="day-class-time">19:30 〜 20:30</span></div>
-      </div>
-    </div>
-    <p class="timetable-note">※ 都合により、日曜日は「夜」の時間帯に変更になる場合があります。スケジュールをご確認ください。</p>
-  </div>
-
-  <div class="timetable-block">
-    <div class="timetable-head">
-      <div class="timetable-dot hiratsuka"></div>
-      <div class="timetable-title">平塚合気会（平塚道場）</div>
-      <span class="timetable-badge">原則は日曜日昼</span>
-    </div>
-    <div class="day-block">
-      <div class="day-block-label">日曜日</div>
-      <div class="day-block-classes">
-        <div class="day-class-row"><span class="day-class-main"><span class="day-class-name">子供・入門クラス</span><span class="day-class-desc">大人の初心者も歓迎</span></span><span class="day-class-time">15:30 〜 16:30</span></div>
-        <div class="day-class-row"><span class="day-class-name">一般クラス（15歳以上）</span><span class="day-class-time">15:30 〜 16:30</span></div>
-      </div>
-    </div>
-    <p class="timetable-note">※ 都合により「夕」及び「夜」に変更になる場合がありますので、スケジュールをご確認ください。</p>
-  </div>
-
-  <div class="timetable-block">
-    <div class="timetable-head">
-      <div class="timetable-dot samukawa"></div>
-      <div class="timetable-title">相模合気会（寒川道場）</div>
-      <span class="timetable-badge">原則は土曜日昼</span>
-    </div>
-    <div class="day-block">
-      <div class="day-block-label">土曜日</div>
-      <div class="day-block-classes">
-        <div class="day-class-row"><span class="day-class-main"><span class="day-class-name">子供・入門クラス</span><span class="day-class-desc">大人の初心者も歓迎</span></span><span class="day-class-time">12:30 〜 13:30</span></div>
-        <div class="day-class-row"><span class="day-class-name">一般クラス（15歳以上）</span><span class="day-class-time">13:30 〜 14:30</span></div>
-      </div>
-    </div>
-    <p class="timetable-note">※ 都合により「夕」及び「夜」に変更になる場合がありますので、スケジュールをご確認ください。</p>
-  </div>
+  <h2 class="section-heading" id="keiko-jikan">稽古時間</h2>
+  <p class="lead-text">基本の曜日と時間です。施設の都合で「変更時」の時間帯になる日があります。<br>お越しの前に<a class="jk-link" href="schedule.html#calendar-schedule">今月のスケジュール</a>をご確認ください。</p>
+  <table class="jk"><thead><tr><th scope="col">時間帯</th><th scope="col">子供・入門<small>大人の初心者も歓迎</small></th><th scope="col">一般<small>15歳以上</small></th></tr></thead>
+<tbody class="c1"><tr class="jk-d"><th colspan="3" scope="rowgroup">茅ヶ崎合気会（茅ヶ崎道場）</th></tr><tr class=""><th scope="row"><b>朝</b><span>日曜</span></th><td>9:30〜10:30</td><td>10:30〜11:30</td></tr><tr class=""><th scope="row"><b>夜</b><span>水曜</span></th><td>18:30〜19:30</td><td>19:30〜20:30</td></tr></tbody>
+<tbody class="c2"><tr class="jk-d"><th colspan="3" scope="rowgroup">平塚合気会（平塚道場）</th></tr><tr class=""><th scope="row"><b>昼</b><span>日曜</span></th><td>15:30〜16:30</td><td>15:30〜16:30</td></tr><tr class="alt"><th scope="row"><b>夕</b><span>変更時</span></th><td>17:30〜18:30</td><td>17:30〜18:30</td></tr><tr class="alt"><th scope="row"><b>夜</b><span>変更時</span></th><td>19:30〜20:30</td><td>19:30〜20:30</td></tr></tbody>
+<tbody class="c3"><tr class="jk-d"><th colspan="3" scope="rowgroup">相模合気会（寒川道場）</th></tr><tr class=""><th scope="row"><b>昼</b><span>土曜</span></th><td>12:30〜13:30</td><td>13:30〜14:30</td></tr><tr class="alt"><th scope="row"><b>夕</b><span>変更時</span></th><td>15:30〜16:30</td><td>16:30〜17:30</td></tr><tr class="alt"><th scope="row"><b>夜</b><span>変更時</span></th><td>18:30〜19:30</td><td>19:30〜20:30</td></tr></tbody>
+<tbody class="c4"><tr class="jk-d"><th colspan="3" scope="rowgroup">湘南台合気会（藤沢道場）　<i>休止中</i></th></tr></tbody>
+  </table>
+  <p class="timetable-note" style="margin-bottom:40px">※ 茅ヶ崎の日曜日は「夜」になる場合があります。</p>
 
   <!-- 入会までの流れ -->
   <h2 class="section-heading">入会手続きの手順</h2>
@@ -883,6 +850,20 @@
       });
     });
   });
+</script>
+<script>
+  /* トップページなどの「見学・入会」ボタンから問い合わせ欄に直接来たときは、↑ではなくトップページへ戻るボタンにする */
+  (function(){
+    var b=document.getElementById('backToTop');
+    if(!b||location.hash!=='#formSection')return;
+    b.classList.add('to-home');b.innerHTML='← トップ<span class="th-l">ページ</span>に戻る';
+    b.setAttribute('aria-label','トップページに戻る');b.setAttribute('href','index.html');b.onclick=null;b.removeAttribute('onclick');
+    /* 入力の途中で誤って押したときに、内容が消えないよう確認する */
+    b.addEventListener('click',function(e){
+      var on=[].some.call(document.querySelectorAll('input[type=text],input[type=tel],input[type=email],textarea'),function(x){return x.offsetParent&&x.value.trim();});
+      if(on&&!confirm('入力中の内容は消えます。トップページに戻りますか？'))e.preventDefault();
+    });
+  })();
 </script>
 </body>
 </html>
