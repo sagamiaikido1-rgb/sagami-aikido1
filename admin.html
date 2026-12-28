@@ -335,7 +335,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-27-3</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-28</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -485,8 +485,9 @@
           <div class="ana-tiles" id="anaTiles"></div>
           <h4 style="font-size:15px;margin:16px 0 4px">他団体の申込（単体の数）</h4>
           <div class="ana-wrap"><table class="ana-t ana-s" id="anaSingle"></table></div>
-          <p class="ana-note">単体＝その部屋を選んで申し込んだ他団体の数（連盟の分は除く）。<b>柔剣道場単体と柔道場単体</b>は、柔道場で申し込む連盟とぶつかります。剣道場単体はぶつかりません。<br>計算：柔剣道場単体＝柔道場の表＋剣道場の表−柔剣道場の表。日曜朝は、このうち1件を居合団体の申込とみて別の列に分けています</p>
+          <p class="ana-note">単体＝その部屋を選んで申し込んだ他団体の数（連盟の分は除く）。<b>柔剣道場単体と柔道場単体</b>は、柔道場で申し込む連盟とぶつかります。剣道場単体はぶつかりません。<br>計算：柔剣道場単体＝柔道場の表＋剣道場の表−柔剣道場の表。居合団体の申込を「1件」にした日は、このうち1件を居合団体の申込とみて別の列に分けています</p>
           <div id="anaSingleNote"></div>
+          <div id="anaIai"></div>
           <details style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;font-weight:500">市のサイトの表示と連盟の番号を見る</summary>
           <div class="ana-wrap"><table class="ana-t" id="anaRaw"></table></div>
           <p class="ana-note">「抽選(n)」は市のサイトに出ている申込数です。柔道場の数は「柔道場＋柔剣道場」の申込、柔剣道場の数は「柔道場＋柔剣道場＋剣道場」の申込です（柔剣道場の申込は柔道場・剣道場の両方の枠に入る。2026-12-12 体育館に確認）。他団体は、連盟が柔道場に申し込んでいる枠は柔道場の数、柔剣道場に申し込んでいる枠は柔剣道場の数から数えます。</p></details>
@@ -497,7 +498,7 @@
         <div class="section-card">
           <h3><span class="ana-num">2</span>稽古枠ごとの当選確率</h3>
           <div class="ana-wrap"><table class="ana-t" id="anaRate"></table></div>
-          <p class="ana-note">当選確率＝連盟の申込数÷（連盟＋他団体）。柔道場で申し込む日の他団体は、柔道場単体＋柔剣道場単体です（柔剣道場で申し込む日は剣道場単体も足します）。緑＝85%以上、金＝70〜85%、赤＝70%未満。<br>日曜朝は、居合団体が柔剣道場に当選しても柔道場を使えるため、居合団体の1件を味方に数えます：（連盟＋居合1）÷（連盟＋居合1＋他団体）。</p>
+          <p class="ana-note">当選確率＝連盟の申込数÷（連盟＋他団体）。柔道場で申し込む日の他団体は、柔道場単体＋柔剣道場単体です（柔剣道場で申し込む日は剣道場単体も足します）。緑＝85%以上、金＝70〜85%、赤＝70%未満。<br>日曜朝は、居合団体が柔剣道場に当選しても柔道場を使えるため、入力した居合団体の件数（0か1）を味方に数えます：（連盟＋居合）÷（連盟＋居合＋他団体）。</p>
         </div>
         <div class="section-card">
           <h3><span class="ana-num">3</span>あと何件足せば確率が上がるか</h3>
@@ -857,7 +858,7 @@
         <div style="font-size:13px;background:#f8f8f8;border-radius:6px;padding:10px 14px;margin-top:12px;line-height:1.9;">
           <b>決まり（2026年11月19日に決定、12月6日・9日に一部変更）</b><br>
           ・1日の案は各枠6件。日曜朝が「×」の日は、日曜夜（柔道場）に1件だけ<br>
-          ・見込み＝連盟の件数÷（連盟＋他団体）。日曜朝は、協力している居合団体が柔剣道場に1件申し込む前提で、（連盟＋居合1）÷（連盟＋居合1＋他団体）（2026年12月27日に決定、3月分から）。他団体は、柔道場で申し込む日は柔道場の表の数（柔道場＋柔剣道場の申込）、柔剣道場で申し込む日は柔剣道場の表の数（剣道場も含む）で数える<br>・見込みの目安は80%（届かなくてもよい）。1つの日に入れる連盟の申込は9件まで（柔道場＋柔剣道場）<br>・2〜14日はお知らせだけ。15日18:30までに代表が足す件数を決める。予備を使い切ることはしない<br>・15日18時すぎより他団体が増えた日は、締切前（21:30・22:30・23:10）に9件まで自動で足す<br>
+          ・見込み＝連盟の件数÷（連盟＋他団体）。日曜朝は、協力している居合団体が柔剣道場に申し込む件数を「0件／1件」で入力でき（はじめは0件。押すとすぐ保存）、1件の日は（連盟＋居合1）÷（連盟＋居合1＋他団体）で計算する（2026年12月28日に決定）。他団体は、柔道場で申し込む日は柔道場の表の数（柔道場＋柔剣道場の申込）、柔剣道場で申し込む日は柔剣道場の表の数（剣道場も含む）で数える<br>・見込みの目安は80%（届かなくてもよい）。1つの日に入れる連盟の申込は9件まで（柔道場＋柔剣道場）<br>・2〜14日はお知らせだけ。15日18:30までに代表が足す件数を決める。予備を使い切ることはしない<br>・15日18時すぎより他団体が増えた日は、締切前（21:30・22:30・23:10）に9件まで自動で足す<br>
           ・IDは登録の新しい順に使う（17・18→15・16→6・7・8・12・14→9〜11→1〜5・13）<br>
           ・総合体育館で1IDあたり4件まで（18IDで最大72件）。同じIDは同じ日に1件まで<br>
           ・取消は、申込済みの日曜朝で柔道場と柔剣道場の件数を変えるときだけ（変える分だけ取り消して申し込み直す）
@@ -903,7 +904,7 @@
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">2</div>
-            <div style="font-size:14px;line-height:1.7;"><b>① 現時点の抽選状況</b>：全体の数字（取れる見込みの枠数・予備など）、<b>他団体の申込（柔剣道場・柔道場・剣道場それぞれの単体の数）</b>、ID別の申込と残り件数を確認。日曜朝は<b>居合団体の柔剣道場の申込1件</b>を別の列に出し、味方に数えて見込みを計算します（市の表でまだ確かめられない日は「予定」と出ます）</div>
+            <div style="font-size:14px;line-height:1.7;"><b>① 現時点の抽選状況</b>：全体の数字（取れる見込みの枠数・予備など）、<b>他団体の申込（柔剣道場・柔道場・剣道場それぞれの単体の数）</b>、ID別の申込と残り件数を確認。日曜朝は<b>居合団体の柔剣道場の申込を「0件／1件」で入力</b>でき、1件の日は味方に数えて見込みを計算します（抽選申込タブと共通。市の表でまだ確かめられない日は「予定」と出ます）</div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">3</div>
@@ -1719,10 +1720,11 @@
     // 足す件数(管理者用の＋−で変える)。2026-12-06 決定: 2〜14日は見るだけ。足す分は15日21時・22:45に自動で全体を見て足すので、はじめは0件
     const order=await repoJson('plan/id_registered.json');
     st.slots.forEach(s=>{dec[s.g].n=0;});
+    await iaiLoad(ym);
     apl={ym,st,doc:saved,names,dec,order:aplOrder(order)};
     if(aplDecideDay()){   // 15日: 提案の件数から始め、代表が＋−で決める
       apl.manual=true;
-      st.slots.forEach(s=>{const r=aplRow(s.g);dec[s.g].n=(r&&r.add)?r.add.length:0;});
+      st.slots.forEach(s=>{dec[s.g].n=aplProp(s).n;});
     }
     st.slots.forEach(aplSync);
     aplRender();
@@ -1809,13 +1811,20 @@
     return out;
   }
   // その日の連盟・他団体の数(柔／柔剣を切り替えた日は、移したときの数)
-  function aplOO(s){   // 日曜朝は居合団体の1件(iai)を他団体から分ける
+  function aplOO(s){   // 日曜朝は、入力した居合団体の件数(iai)を他団体から分ける
     const o=aplOO0(s);if(!o)return null;
-    if(!iaiDay(s))return {...o,iai:0};
     const cn=(apl.st.check&&apl.st.check.counts)||{},J=cn[s.g],A=cn[s.g+' 柔剣'],K=cn[s.g+' 剣道'],r=aplRow(s.g);
-    const raw=o.moved?o.others:o.others+(r&&r.iai_seen?IAI:0);
-    const seen=J!=null&&A!=null&&K!=null&&J+K-A-aplCur(s.g).kenjo.length>=IAI&&raw>=IAI;
-    return {...o,iai:IAI,others:raw-(seen?IAI:0),seen};
+    const raw=o.moved?o.others:o.others+(r&&r.iai_seen?1:0);
+    if(!iaiN(s))return {...o,iai:0,others:raw};
+    const seen=J!=null&&A!=null&&K!=null&&J+K-A-aplCur(s.g).kenjo.length>=1&&raw>=1;
+    return {...o,iai:1,others:raw-(seen?1:0),seen};
+  }
+  // 足す件数の提案（見込み80%まで・1日9件まで）。読み取りの後に居合団体の件数を変えた日は、画面で計算し直す
+  function aplProp(s){
+    const r=aplRow(s.g),o=aplOO(s);if(!r||!r.add||!o)return {n:0,after:0};
+    if((r.iai||0)===o.iai||o.moved)return {n:r.add.length,after:r.after};
+    const need=o.others?Math.ceil(APL_TARGET*o.others/(1-APL_TARGET)-1e-9)-o.iai-o.ours:0,n=Math.max(0,Math.min(need,aplMaxAdd(s.g)));
+    return {n,after:aplWin(o.ours+n,o)};
   }
   const aplWin=(n,o)=>!n?(o.others?0:1):(n+o.iai)/(n+o.iai+o.others);
   function aplOO0(s){
@@ -1883,15 +1892,16 @@
         line1=(oo.moved?`${room==='kenjo'?'柔剣道場':'柔道場'}にすると `:'')+`連盟${oo.ours}${oo.iai?`・居合${oo.iai}`:''}・他団体${oo.others} → 今の見込み${aplPct(p0)}`;
         const n=add.length,a=oo.ours+n,p1=aplWin(a,oo);
         low=d.ok&&p1<APL_TARGET;
-        if(ck&&!apl.manual&&r&&r.add&&r.add.length&&!oo.moved)
-          line2=`<div class="sp-plan">15日に＋${r.add.length}件を提案する予定（見込み${aplPct(r.after)}・1日${APL_SLOT_MAX}件まで）</div><div class="sp-hint">今の数のままなら。15日の数で計算し直し、件数は代表が決めます</div>`;
+        const pr=aplProp(s);
+        if(ck&&!apl.manual&&pr.n&&!oo.moved)
+          line2=`<div class="sp-plan">15日に＋${pr.n}件を提案する予定（見込み${aplPct(pr.after)}・1日${APL_SLOT_MAX}件まで）</div><div class="sp-hint">今の数のままなら。15日の数で計算し直し、件数は代表が決めます</div>`;
         if(ck&&apl.manual){
           line2=`<div class="sp-add"><span class="lbl">足す</span>`
             +`<button ${lock||d.n<=0?'disabled':''} onclick="aplStep('${s.g}',-1)" aria-label="1件減らす">−</button>`
             +`<span class="num">${n}件</span>`
             +`<button ${lock||d.n>=aplMaxAdd(s.g)?'disabled':''} onclick="aplStep('${s.g}',1)" aria-label="1件増やす">＋</button>`
             +`<span class="pct ${p1>=APL_TARGET?'ok':'ng'}">→ 見込み${aplPct(p1)}</span></div>`
-            +(r&&r.add&&r.add.length&&!oo.moved?`<div class="sp-hint">提案は＋${r.add.length}件（見込み${aplPct(r.after)}）</div>`:'')
+            +(pr.n&&!oo.moved?`<div class="sp-hint">提案は＋${pr.n}件（見込み${aplPct(pr.after)}）</div>`:'')
             +(d.n>=aplMaxAdd(s.g)&&!oo.moved?`<div class="sp-hint">この日は${APL_SLOT_MAX}件（上限）までです</div>`:'')
             +(d.n>n&&d.ok?`<div class="sp-hint" style="color:#c53030">足せる番号が足りないため、${n}件までです</div>`:'');
         }
@@ -1907,8 +1917,8 @@
         +`<button ${!aplCanKj(s)||d.kj<=0?'disabled':''} onclick="aplKj('${s.g}',-1)" aria-label="柔剣道場を1件減らす">−</button>`
         +`<span class="num">${d.kj}件</span>`
         +`<button ${!aplCanKj(s)||d.kj>=bIds.length?'disabled':''} onclick="aplKj('${s.g}',1)" aria-label="柔剣道場を1件増やす">＋</button></div>`
-        +(iaiDay(s)?`<div class="sp-add"><span class="lbl">柔剣道場 居合団体の申込</span><span class="num">${IAI}件</span></div>`
-          +(oo&&!oo.seen?`<div class="sp-hint">市の表ではまだ確かめられないため、申し込む予定の${IAI}件として見込みを計算しています</div>`:''):'')
+        +(iaiDay(s)?`<div class="sp-add"><span class="lbl">居合団体の柔剣道場</span>${iaiBtns(s)}</div>`
+          +(oo&&oo.iai&&!oo.seen?`<div class="sp-hint">市の表ではまだ確かめられないため、申し込む予定の1件として見込みを計算しています</div>`:''):'')
         +(s.room==='kenjo'?`<div class="sp-hint">柔道場が×のため、柔剣道場だけです</div>`:'');
       ids=(isSunAm?[jIds.length?`柔道場${jIds.length}件（${jIds.join('・')}）`:'',kIds.length?`柔剣道場${kIds.length}件（${kIds.join('・')}）`:''].filter(Boolean).join('<br>')
         :`${planIds.length}件（${planIds.join('・')}）`)+(add.length?`<br>足す番号（${add.join('・')}）`:'');
@@ -2216,15 +2226,32 @@
   const anaLab=k=>{const d=anaDay(k);return `${d}${k.slice(11,13)==='09'?'朝':'夜'}${k.endsWith(' 柔剣')?'・柔剣':''}`;};
   const anaNeed=(o,x,goal)=>{if(x==null)return null;if(x===0)return 0;return Math.max(0,Math.ceil(goal*x/(1-goal)-o-1e-9));};
 
-  // ── 日曜朝の居合団体の申込(2026-12-27 決定)──
-  // 協力している居合団体が柔剣道場に1件申し込む。当選すれば連盟も柔道場を使えるので、味方に数えて見込みを出す（3月分から）。
+  // ── 日曜朝の居合団体の申込(2026-12-28 決定: 日曜ごとに0件か1件を入力)──
+  // 協力している居合団体が柔剣道場に当選しても連盟は柔道場を使えるので、入力した件数を味方に数えて見込みを出す。
   // 市の表で柔剣道場だけの他団体が1件以上あれば、その1件を居合とみて他団体から外す。0件・不明のときは予定の1件として足すだけ。
-  // 自動処理(simple.py の IAI / IAI_FROM / iai_split)と同じ決まり。件数を変えるときは両方を直す
-  const IAI=1,IAI_FROM='2027-03';
-  const iaiDay=x=>x.kind==='日曜朝'&&x.g.slice(0,7)>=IAI_FROM;
-  const anaAl=x=>iaiDay(x)?IAI:0;
-  const anaIaiSeen=x=>{const jk=anaSingle(x).jk;return !!anaAl(x)&&typeof jk==='number'&&jk>=IAI&&x.others>=IAI;};
-  const anaOth=x=>x.others==null?null:x.others-(anaIaiSeen(x)?IAI:0);
+  // 自動処理(simple.py の iai_split)と同じ決まり。保存先は lottery_settings/iai_{年月} の days = {稽古枠: 0か1}。抽選申込・抽選分析で共通
+  const iaiMap={};
+  const iaiDay=x=>x.kind==='日曜朝';
+  const iaiN=x=>iaiDay(x)&&iaiMap[x.g]?1:0;
+  async function iaiLoad(ym){
+    try{const s=await getDoc(doc(db,'lottery_settings','iai_'+ym)),d=(s.exists()&&s.data().days)||{};
+      Object.keys(iaiMap).filter(g=>g.startsWith(ym)).forEach(g=>delete iaiMap[g]);Object.keys(d).forEach(g=>{iaiMap[g]=d[g]?1:0;});}
+    catch(e){console.error(e);showToast('⚠ 居合団体の件数を読み込めませんでした。画面を開き直してください');}
+  }
+  function iaiDraw(){if(apl)aplRender();if(ana)anaRender();}
+  function iaiBtns(x){const n=iaiN(x);
+    return `<div class="sp-room">`+[0,1].map(v=>`<button class="${n===v?'on':''}" style="min-height:44px" aria-pressed="${n===v}" aria-label="${anaDay(x.g)} 居合団体の申込 ${v}件" onclick="iaiSet('${x.g}',${v})">${v}件</button>`).join('')+'</div>';}
+  window.iaiSet=async function(g,v){
+    const old=iaiMap[g]||0;if(old===v)return;
+    const put=n=>{const s=apl&&apl.st.slots.find(x=>x.g===g),follow=s&&aplDecideDay()&&apl.dec[g].n===aplProp(s).n;
+      iaiMap[g]=n;if(follow)apl.dec[g].n=aplProp(s).n;iaiDraw();};   // 15日: 足す件数が提案のままなら、新しい提案に合わせる
+    put(v);
+    try{await setDoc(doc(db,'lottery_settings','iai_'+g.slice(0,7)),{days:{[g]:v},updated_by:(auth.currentUser&&auth.currentUser.email)||'',updated_at:serverTimestamp()},{merge:true});showToast(`✅ 居合団体の申込を${v}件で保存しました`);}
+    catch(e){console.error(e);put(old);showToast('⚠ 保存できませんでした：'+(e.code||e.message));}
+  };
+  const anaAl=iaiN;
+  const anaIaiSeen=x=>{const jk=anaSingle(x).jk;return !!anaAl(x)&&typeof jk==='number'&&jk>=1&&x.others>=1;};
+  const anaOth=x=>x.others==null?null:x.others-(anaIaiSeen(x)?1:0);
   const anaP=(x,n=0)=>x.ours+n>0?(x.ours+n+anaAl(x))/(x.ours+n+anaAl(x)+anaOth(x)):0;
 
   window.openAnalysisTab=function(){
@@ -2286,6 +2313,7 @@
     }
     // 2026-12-27: 柔道場と柔剣道場に分けて申し込んだ日は、柔道場の表で他団体を数える（剣道場だけの申込とはぶつからない）
     (d.groups||[]).forEach(x=>{const J=(x.counts||{})['柔道'];if(J!=null&&(x.ours_ids['柔道']||[]).length&&(x.ours_ids['柔剣']||[]).length)x.others=Math.max(J-x.ours,0);});
+    await iaiLoad(ym);
     ana={d,names};
     info.innerHTML=`<div class="lot-note" style="background:#f0fdf4;border-left:4px solid #1D9E75;">${escH(d.checked_at)} 時点の数です。他団体は15日まで申し込めるので、数は変わります。</div>`;
     document.getElementById('anaBody').style.display='block';
@@ -2550,7 +2578,7 @@
     const sg=gs.map(x=>[x,anaSingle(x)]);
     const sc=(v,m)=>v==null?'<td class="ana-mute">不明</td>':`<td class="${m?'m'+(v===0?' z':''):''}">${v}</td>`;
     document.getElementById('anaSingle').innerHTML='<thead><tr><th class="l" rowspan="2">稽古枠</th><th colspan="3">他団体（単体）</th><th class="gs" rowspan="2">居合団体<br>柔剣道場</th><th rowspan="2">連盟</th><th rowspan="2">見込み</th></tr><tr><th>柔剣道場</th><th>柔道場</th><th>剣道場</th></tr></thead><tbody>'
-      +sg.map(([x,v])=>{const rt=x.others==null?null:anaP(x);return `<tr><td class="l">${anaSlot(x)}</td>${sc(anaIaiSeen(x)?v.jk-IAI:v.jk,1)}${sc(v.j)}${sc(v.k)}<td class="gs">${anaAl(x)?IAI+(anaIaiSeen(x)?'':'<br><span class="ana-mute" style="font-size:12px">予定</span>'):'—'}</td><td>${x.ours}</td><td class="${anaCls(rt)}">${rt==null?'—':Math.round(rt*100)+'%'}</td></tr>`;}).join('')+'</tbody>';
+      +sg.map(([x,v])=>{const rt=x.others==null?null:anaP(x);return `<tr><td class="l">${anaSlot(x)}</td>${sc(anaIaiSeen(x)?v.jk-1:v.jk,1)}${sc(v.j)}${sc(v.k)}<td class="gs">${iaiDay(x)?anaAl(x)+(!anaAl(x)||anaIaiSeen(x)?'':'<br><span class="ana-mute" style="font-size:12px">予定</span>'):'—'}</td><td>${x.ours}</td><td class="${anaCls(rt)}">${rt==null?'—':Math.round(rt*100)+'%'}</td></tr>`;}).join('')+'</tbody>';
     const sn=[];
     const sp=gs.filter(x=>anaAl(x)&&!anaIaiSeen(x)).map(x=>anaDay(x.g));
     if(sp.length)sn.push(`居合団体の申込がまだ市の表で確かめられない日：${sp.join('、')}。申し込む予定の1件として見込みを計算しています。`);
@@ -2558,6 +2586,11 @@
     const sb=sg.filter(([,v])=>v.bad).map(([x])=>anaSlot(x));
     if(sb.length)sn.push(`3つの表の数が合わない枠があります：${sb.join('、')}。読み取りの途中で申込が変わった可能性があります。もう一度読み取ってください。`);
     document.getElementById('anaSingleNote').innerHTML=sn.map(w=>`<div class="ana-alert">${escH(w)}</div>`).join('');
+
+    const su=gs.filter(iaiDay);
+    document.getElementById('anaIai').innerHTML=su.length?'<h4 style="font-size:15px;margin:16px 0 4px">居合団体の柔剣道場の申込（日曜朝）</h4>'
+      +su.map(x=>`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-weight:700;min-width:72px">${anaDay(x.g)}</span>${iaiBtns(x)}<span style="font-size:15px">見込み <b>${x.others==null?'—':Math.round(anaP(x)*100)+'%'}</b></span></div>`).join('')
+      +'<p class="ana-note">居合団体が柔剣道場に申し込む日は「1件」を選びます。押すとすぐ保存され、「🗳 抽選申込」タブにも同じ件数が入ります。</p>':'';
 
     // 枠ごとの件数(市のサイトの表示)
     const mk=(x,room)=>{if(!(room in (x.counts||{})))return '<td class="ana-mute">—</td>';const c=x.counts[room];return c==null?`<td class="ana-mute">${escH(x.marks[room]||'')}</td>`:`<td>抽選(${c})</td>`;};
@@ -2585,8 +2618,8 @@
     let r='<thead><tr><th class="l">稽古枠</th><th>部屋</th><th class="gs">連盟</th><th>居合団体</th><th>他団体</th><th>当選確率</th></tr></thead><tbody>';
     gs.forEach(x=>{const rt=x.others==null?null:anaP(x);
       const room=x.kind==='日曜朝'?'<span class="ana-chip j">柔道</span> <span class="ana-chip k">柔剣</span>':(x.kind==='日曜夜'?'<span class="ana-chip n">夜</span> ':'')+'<span class="ana-chip j">柔道</span>';
-      r+=`<tr><td class="l">${anaSlot(x)}</td><td>${room}</td><td class="gs">${x.ours}</td><td>${anaAl(x)||'—'}</td><td>${x.others==null?'不明':anaOth(x)}</td><td class="${anaCls(rt)}">${anaPct(rt)}</td></tr>`;});
-    r+=`</tbody><tfoot><tr><td colspan="2">計</td><td class="gs">${total}</td><td>${gs.reduce((a,x)=>a+anaAl(x),0)||'—'}</td><td>${oth}</td><td>取れる見込み ${sum.toFixed(1)}枠</td></tr></tfoot>`;
+      r+=`<tr><td class="l">${anaSlot(x)}</td><td>${room}</td><td class="gs">${x.ours}</td><td>${iaiDay(x)?anaAl(x):'—'}</td><td>${x.others==null?'不明':anaOth(x)}</td><td class="${anaCls(rt)}">${anaPct(rt)}</td></tr>`;});
+    r+=`</tbody><tfoot><tr><td colspan="2">計</td><td class="gs">${total}</td><td>${gs.reduce((a,x)=>a+anaAl(x),0)}</td><td>${oth}</td><td>取れる見込み ${sum.toFixed(1)}枠</td></tr></tfoot>`;
     document.getElementById('anaRate').innerHTML=r;
 
     // ③ あと何件
