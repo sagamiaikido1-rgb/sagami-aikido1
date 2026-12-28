@@ -4,6 +4,16 @@
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LN1YTTGMGB"></script>
 <script>
+  /* 以前のリンク（入会案内の稽古時間の表）で来たときは、来た元を覚えたまま稽古時間のページへ送る */
+  (function(){
+    if(location.hash!=='#keiko-jikan')return;
+    var M={'/':'トップページ','/index.html':'トップページ','/schedule.html':'スケジュール','/access.html':'アクセス','/contact.html':'ご連絡先','/join.html':'入会案内'},r='';
+    try{var u=new URL(document.referrer);if(u.origin===location.origin&&u.pathname!=='/join.html')r=u.pathname;}catch(e){}
+    try{if(M[r])sessionStorage.setItem('jkFrom',JSON.stringify({p:r,u:r,n:M[r],r:1}));else sessionStorage.removeItem('jkFrom');}catch(e){}
+    location.replace('keiko-jikan.html');
+  })();
+</script>
+<script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
@@ -395,7 +405,7 @@
     <div class="d3"><b>相模合気会（寒川）</b><span>土曜（昼）</span></div>
     <div class="d4"><b>湘南台合気会（藤沢）</b><span>休止中</span></div>
   </div>
-  <p style="text-align:center;margin:0 0 40px;font-size:16px"><a class="jk-link" href="keiko-jikan.html">クラス別の稽古時間を見る ›</a></p>
+  <p style="text-align:center;margin:0 0 40px;font-size:16px"><a class="jk-link" href="keiko-jikan.html">道場ごとの稽古時間はこちら ›</a></p>
 
   <!-- 入会までの流れ -->
   <h2 class="section-heading">入会手続きの手順</h2>

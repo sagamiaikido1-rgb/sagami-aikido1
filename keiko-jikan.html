@@ -273,8 +273,10 @@ main.kj{max-width:840px;padding:18px 24px 32px}
   (function(){
     var b=document.getElementById('kjBack'),f=null,len=history.length,same=false;
     try{f=JSON.parse(sessionStorage.getItem('jkFrom')||'null');}catch(e){}
+    try{var M={'/':'トップページ','/index.html':'トップページ','/schedule.html':'スケジュール','/access.html':'アクセス','/contact.html':'ご連絡先','/join.html':'入会案内'},R=new URL(document.referrer);
+      if(R.origin===location.origin&&M[R.pathname]&&!(f&&f.r)&&!(f&&f.p===R.pathname))f={p:R.pathname,u:R.pathname+R.search,n:M[R.pathname]};}catch(e){}
     if(f&&f.u&&f.n){b.textContent='← '+f.n+'に戻る';b.setAttribute('href',f.u);
-      try{same=new URL(document.referrer).origin===location.origin&&new URL(document.referrer).pathname===f.p;}catch(e){}}
+      try{same=!!f.r||new URL(document.referrer).origin===location.origin&&new URL(document.referrer).pathname===f.p;}catch(e){}}
     b.addEventListener('click',function(e){
       if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
       e.preventDefault();
