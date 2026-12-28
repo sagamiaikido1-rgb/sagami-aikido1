@@ -266,20 +266,37 @@
     }
   
 .jk-link{color:#8a6508;font-weight:700;text-decoration:underline;white-space:nowrap}
-.jk{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);margin:14px 0 10px;color:var(--navy)}
-.jk th,.jk td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--border);font-size:16px;font-weight:600;white-space:nowrap}
-.jk thead th{background:var(--navy);color:#fff;font-size:15px}.jk small{display:block;font-size:12px;font-weight:400;opacity:.85}
-.jk tr>th[scope=row] b{font-size:17px;margin-right:8px}.jk tr>th[scope=row] span{font-size:14px;font-weight:700}
-.jk .jk-d th{color:#fff;text-align:left;padding:6px 14px}.jk .jk-d i{font-style:normal;font-size:13px;border:1px solid #fff;border-radius:99px;padding:1px 10px}
-.c1 .jk-d th{background:#0f7a57}.c2 .jk-d th{background:#1c66b8}.c3 .jk-d th{background:#c2461a}.c4 .jk-d th{background:#7446c4}
-.jk .alt th,.jk .alt td{color:#5c6070;font-weight:400;background:#faf9f6}.jk .alt th span{font-weight:400}
 #keiko-jikan{scroll-margin-top:84px}
-@media(max-width:600px){.jk th,.jk td{padding:4px 3px;font-size:14.5px}.jk thead th{font-size:13.5px}.jk small{font-size:11px}.jk tr>th[scope=row] b{margin-right:5px;font-size:15.5px}.jk tr>th[scope=row] span{font-size:13px}.jk .jk-d th{padding:3px 10px}#keiko-jikan{margin-bottom:10px}#keiko-jikan+.lead-text{line-height:1.6;margin-bottom:8px}}
+.jk-days{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.jk-days div{background:#fff;border:1px solid var(--border);border-left:5px solid;border-radius:8px;padding:9px 14px;font-size:15px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;color:var(--navy)}
+.jk-days .d1{border-left-color:#0f7a57}.jk-days .d2{border-left-color:#1c66b8}.jk-days .d3{border-left-color:#c2461a}.jk-days .d4{border-left-color:#7446c4}
+@media(max-width:600px){.jk-days{grid-template-columns:1fr;gap:7px}}
 
     /* 2026-12-26 問い合わせ欄に直接来たとき：右下のボタンでトップページへ戻る */
     #backToTop.to-home{width:auto;height:44px;border-radius:999px;padding:0 18px;font-size:14.5px;font-weight:700;white-space:nowrap}
     @media(max-width:600px){#backToTop.to-home{height:40px;padding:0 13px;font-size:13.5px}#backToTop.to-home .th-l{display:none}}
 </style>
+<style>
+  /* 稽古時間のページとの行き来は、フェードアウト→フェードインで切り替える */
+  html{background:#faf8f5}
+  html.jk-out body{opacity:0;transition:opacity .28s ease}
+  html.jk-in body{animation:jkIn .45s ease both}
+  @keyframes jkIn{from{opacity:0}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){html.jk-out body{transition:none}html.jk-in body{animation:none}}
+</style>
+<script>
+  (function(){
+    var H=document.documentElement;
+    function fin(){H.classList.remove('jk-out');H.classList.add('jk-in');setTimeout(function(){H.classList.remove('jk-in');},700);}
+    try{if(sessionStorage.getItem('jkFade')){sessionStorage.removeItem('jkFade');fin();}}catch(e){}
+    window.addEventListener('pageshow',function(e){if(e.persisted){try{sessionStorage.removeItem('jkFade');}catch(x){}fin();}});
+    window.jkGo=function(move){
+      try{sessionStorage.setItem('jkFade','1');}catch(e){}
+      H.classList.remove('jk-in');H.classList.add('jk-out');setTimeout(move,300);
+      setTimeout(function(){H.classList.remove('jk-out');},4000);
+    };
+  })();
+</script>
 </head>
 <body>
 
@@ -372,14 +389,13 @@
 
   <!-- 稽古時間の詳細 -->
   <h2 class="section-heading" id="keiko-jikan">稽古時間</h2>
-  <p class="lead-text">基本の曜日と時間です。施設の都合で「変更時」の時間帯になる日があります。<br>お越しの前に<a class="jk-link" href="schedule.html#calendar-schedule">今月のスケジュール</a>をご確認ください。</p>
-  <table class="jk"><thead><tr><th scope="col">時間帯</th><th scope="col">子供・入門<small>大人の初心者も歓迎</small></th><th scope="col">一般<small>15歳以上</small></th></tr></thead>
-<tbody class="c1"><tr class="jk-d"><th colspan="3" scope="rowgroup">茅ヶ崎合気会（茅ヶ崎道場）</th></tr><tr class=""><th scope="row"><b>朝</b><span>日曜</span></th><td>9:30〜10:30</td><td>10:30〜11:30</td></tr><tr class=""><th scope="row"><b>夜</b><span>水曜</span></th><td>18:30〜19:30</td><td>19:30〜20:30</td></tr></tbody>
-<tbody class="c2"><tr class="jk-d"><th colspan="3" scope="rowgroup">平塚合気会（平塚道場）</th></tr><tr class=""><th scope="row"><b>昼</b><span>日曜</span></th><td>15:30〜16:30</td><td>15:30〜16:30</td></tr><tr class="alt"><th scope="row"><b>夕</b><span>変更時</span></th><td>17:30〜18:30</td><td>17:30〜18:30</td></tr><tr class="alt"><th scope="row"><b>夜</b><span>変更時</span></th><td>19:30〜20:30</td><td>19:30〜20:30</td></tr></tbody>
-<tbody class="c3"><tr class="jk-d"><th colspan="3" scope="rowgroup">相模合気会（寒川道場）</th></tr><tr class=""><th scope="row"><b>昼</b><span>土曜</span></th><td>12:30〜13:30</td><td>13:30〜14:30</td></tr><tr class="alt"><th scope="row"><b>夕</b><span>変更時</span></th><td>15:30〜16:30</td><td>16:30〜17:30</td></tr><tr class="alt"><th scope="row"><b>夜</b><span>変更時</span></th><td>18:30〜19:30</td><td>19:30〜20:30</td></tr></tbody>
-<tbody class="c4"><tr class="jk-d"><th colspan="3" scope="rowgroup">湘南台合気会（藤沢道場）　<i>休止中</i></th></tr></tbody>
-  </table>
-  <p class="timetable-note" style="margin-bottom:40px">※ 茅ヶ崎の日曜日は「夜」になる場合があります。</p>
+  <div class="jk-days">
+    <div class="d1"><b>茅ヶ崎合気会</b><span>日曜（朝）・水曜（夜）</span></div>
+    <div class="d2"><b>平塚合気会</b><span>日曜（昼）</span></div>
+    <div class="d3"><b>相模合気会（寒川）</b><span>土曜（昼）</span></div>
+    <div class="d4"><b>湘南台合気会（藤沢）</b><span>休止中</span></div>
+  </div>
+  <p style="text-align:center;margin:0 0 40px;font-size:16px"><a class="jk-link" href="keiko-jikan.html">クラス別の稽古時間を見る ›</a></p>
 
   <!-- 入会までの流れ -->
   <h2 class="section-heading">入会手続きの手順</h2>
@@ -864,6 +880,45 @@
       if(on&&!confirm('入力中の内容は消えます。トップページに戻りますか？'))e.preventDefault();
     });
   })();
+</script>
+<script>
+  /* 「稽古時間を見る」で入会案内へ移り、「戻る」で帰ってきたとき、押したリンクの位置に戻す */
+  (function(){
+    var K='jkFrom',NAME='入会案内',links=[].slice.call(document.querySelectorAll('a.jk-link'));
+    function get(){try{return JSON.parse(sessionStorage.getItem(K)||'null');}catch(e){return null;}}
+    function del(){try{sessionStorage.removeItem(K);}catch(e){}}
+    function ym(){var t=document.getElementById('calTitle'),m=t&&t.textContent.match(/(\d{4})年(\d{1,2})月/);return m?m[1]*12+(+m[2]):0;}
+    links.forEach(function(a,i){a.addEventListener('click',function(){
+      var l=document.querySelector('.sched-tab.active');
+      try{sessionStorage.setItem(K,JSON.stringify({p:location.pathname,u:location.pathname+location.search,n:NAME,i:i,y:a.getBoundingClientRect().top,ym:ym(),tab:l?l.id:''}));}catch(e){}
+    });});
+    window.addEventListener('pageshow',function(e){if(e.persisted)del();});
+    var f=get();if(!f)return;
+    var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(f.p!==location.pathname||!(f.back||(nav&&nav.type==='back_forward')))return;
+    del();
+    var a=links[f.i];if(!a)return;
+    if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
+    var box=a.closest('#liteTimes');
+    if(box){box.hidden=false;var b=document.querySelector('.lt-btn');if(b)b.setAttribute('aria-expanded','true');}
+    var on=true,org=window.scrollTo;
+    function put(){if(on)org.call(window,{top:a.getBoundingClientRect().top+window.pageYOffset-f.y,behavior:'instant'});}
+    window.scrollTo=function(x,y){if(on&&x===0&&y===0)return put();return org.apply(window,arguments);};
+    function end(){on=false;window.scrollTo=org;}
+    ['touchstart','wheel','keydown','mousedown'].forEach(function(t){window.addEventListener(t,end,{once:true,passive:true});});
+    document.addEventListener('DOMContentLoaded',put);
+    var c=0,t=setInterval(function(){
+      if(f.ym&&ym()&&window.nextMonth){var d=f.ym-ym();f.ym=0;while(d>0){window.nextMonth();d--;}while(d<0){window.prevMonth();d++;}
+        var tb=f.tab&&document.getElementById(f.tab);if(tb&&!tb.classList.contains('active'))tb.click();}
+      put();if(!on||++c>25){clearInterval(t);end();}
+    },100);
+  })();
+</script>
+<script>
+  document.querySelectorAll('a.jk-link').forEach(function(a){a.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    e.preventDefault();window.jkGo(function(){location.href=a.href;});
+  });});
 </script>
 </body>
 </html>

@@ -109,6 +109,27 @@
 
 .jk-link{color:#8a6508;font-weight:700;text-decoration:underline;white-space:nowrap}
 </style>
+<style>
+  /* 稽古時間のページとの行き来は、フェードアウト→フェードインで切り替える */
+  html{background:#faf8f5}
+  html.jk-out body{opacity:0;transition:opacity .28s ease}
+  html.jk-in body{animation:jkIn .45s ease both}
+  @keyframes jkIn{from{opacity:0}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){html.jk-out body{transition:none}html.jk-in body{animation:none}}
+</style>
+<script>
+  (function(){
+    var H=document.documentElement;
+    function fin(){H.classList.remove('jk-out');H.classList.add('jk-in');setTimeout(function(){H.classList.remove('jk-in');},700);}
+    try{if(sessionStorage.getItem('jkFade')){sessionStorage.removeItem('jkFade');fin();}}catch(e){}
+    window.addEventListener('pageshow',function(e){if(e.persisted){try{sessionStorage.removeItem('jkFade');}catch(x){}fin();}});
+    window.jkGo=function(move){
+      try{sessionStorage.setItem('jkFade','1');}catch(e){}
+      H.classList.remove('jk-in');H.classList.add('jk-out');setTimeout(move,300);
+      setTimeout(function(){H.classList.remove('jk-out');},4000);
+    };
+  })();
+</script>
 </head>
 <body>
 <header>
@@ -187,7 +208,7 @@
         <h4>道場情報</h4>
         <div class="access-row"><span class="access-row-label">施設</span><span class="access-row-val">茅ヶ崎市総合体育館　<span class="nb">柔道場(1階)</span></span></div>
         <div class="access-row"><span class="access-row-label">住所</span><span class="access-row-val">神奈川県茅ヶ崎市茅ヶ崎1-9-63</span></div>
-        <div class="access-row"><span class="access-row-label">稽古日</span><span class="access-row-val">日曜（朝）・水曜（夜）<br><a class="jk-link" href="join.html#keiko-jikan">稽古時間を見る ›</a></span></div>
+        <div class="access-row"><span class="access-row-label">稽古日</span><span class="access-row-val">日曜（朝）・水曜（夜）<br><a class="jk-link" href="keiko-jikan.html">稽古時間を見る ›</a></span></div>
       </div>
       <div class="map-wrap">
         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3254.8334074439963!2d139.40067687581126!3d35.334958172701064!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6018528bad91f907%3A0x6414c31db10a3f21!2z6IyF44O25bSO5biC57eP5ZCI5L2T6IKy6aSo!5e0!3m2!1sja!2sjp!4v1777430486784!5m2!1sja!2sjp" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -210,7 +231,7 @@
         <h4>道場情報</h4>
         <div class="access-row"><span class="access-row-label">施設</span><span class="access-row-val">トッケイセキュリティ<br>平塚総合体育館　<span class="nb">第一武道場(地下1階)</span></span></div>
         <div class="access-row"><span class="access-row-label">住所</span><span class="access-row-val">神奈川県平塚市大原1-1</span></div>
-        <div class="access-row"><span class="access-row-label">稽古日</span><span class="access-row-val">日曜（昼）<br><a class="jk-link" href="join.html#keiko-jikan">稽古時間を見る ›</a></span></div>
+        <div class="access-row"><span class="access-row-label">稽古日</span><span class="access-row-val">日曜（昼）<br><a class="jk-link" href="keiko-jikan.html">稽古時間を見る ›</a></span></div>
       </div>
       <div class="map-wrap">
         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3254.5632630436685!2d139.33629327581139!3d35.34166527269877!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6019acef2003de21%3A0x89732c6111b2cc64!2z44OI44OD44Kx44Kk44K744Kt44Ol44Oq44OG44Kj5bmz5aGa57eP5ZCI5L2T6IKy6aSo!5e0!3m2!1sja!2sus!4v1777429383803!5m2!1sja!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -233,7 +254,7 @@
         <h4>道場情報</h4>
         <div class="access-row"><span class="access-row-label">施設</span><span class="access-row-val">寒川アリーナ<br>寒川総合体育館　<span class="nb">武道場畳(3階)</span></span></div>
         <div class="access-row"><span class="access-row-label">住所</span><span class="access-row-val">神奈川県高座郡寒川町宮山275番地</span></div>
-        <div class="access-row"><span class="access-row-label">稽古日</span><span class="access-row-val">土曜（昼）<br><a class="jk-link" href="join.html#keiko-jikan">稽古時間を見る ›</a></span></div>
+        <div class="access-row"><span class="access-row-label">稽古日</span><span class="access-row-val">土曜（昼）<br><a class="jk-link" href="keiko-jikan.html">稽古時間を見る ›</a></span></div>
       </div>
       <div class="map-wrap">
         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3253.2061798049845!2d139.3823160758128!3d35.37534197268753!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60185342a2864ded%3A0x1a0369845a147cbd!2z5a-S5bed44Ki44Oq44O844OK!5e0!3m2!1sja!2sus!4v1777429065302!5m2!1sja!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -308,5 +329,44 @@
       });
     });
   });
+</script>
+<script>
+  /* 「稽古時間を見る」で入会案内へ移り、「戻る」で帰ってきたとき、押したリンクの位置に戻す */
+  (function(){
+    var K='jkFrom',NAME='アクセス',links=[].slice.call(document.querySelectorAll('a.jk-link'));
+    function get(){try{return JSON.parse(sessionStorage.getItem(K)||'null');}catch(e){return null;}}
+    function del(){try{sessionStorage.removeItem(K);}catch(e){}}
+    function ym(){var t=document.getElementById('calTitle'),m=t&&t.textContent.match(/(\d{4})年(\d{1,2})月/);return m?m[1]*12+(+m[2]):0;}
+    links.forEach(function(a,i){a.addEventListener('click',function(){
+      var l=document.querySelector('.sched-tab.active');
+      try{sessionStorage.setItem(K,JSON.stringify({p:location.pathname,u:location.pathname+location.search,n:NAME,i:i,y:a.getBoundingClientRect().top,ym:ym(),tab:l?l.id:''}));}catch(e){}
+    });});
+    window.addEventListener('pageshow',function(e){if(e.persisted)del();});
+    var f=get();if(!f)return;
+    var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(f.p!==location.pathname||!(f.back||(nav&&nav.type==='back_forward')))return;
+    del();
+    var a=links[f.i];if(!a)return;
+    if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
+    var box=a.closest('#liteTimes');
+    if(box){box.hidden=false;var b=document.querySelector('.lt-btn');if(b)b.setAttribute('aria-expanded','true');}
+    var on=true,org=window.scrollTo;
+    function put(){if(on)org.call(window,{top:a.getBoundingClientRect().top+window.pageYOffset-f.y,behavior:'instant'});}
+    window.scrollTo=function(x,y){if(on&&x===0&&y===0)return put();return org.apply(window,arguments);};
+    function end(){on=false;window.scrollTo=org;}
+    ['touchstart','wheel','keydown','mousedown'].forEach(function(t){window.addEventListener(t,end,{once:true,passive:true});});
+    document.addEventListener('DOMContentLoaded',put);
+    var c=0,t=setInterval(function(){
+      if(f.ym&&ym()&&window.nextMonth){var d=f.ym-ym();f.ym=0;while(d>0){window.nextMonth();d--;}while(d<0){window.prevMonth();d++;}
+        var tb=f.tab&&document.getElementById(f.tab);if(tb&&!tb.classList.contains('active'))tb.click();}
+      put();if(!on||++c>25){clearInterval(t);end();}
+    },100);
+  })();
+</script>
+<script>
+  document.querySelectorAll('a.jk-link').forEach(function(a){a.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    e.preventDefault();window.jkGo(function(){location.href=a.href;});
+  });});
 </script>
 </body></html>

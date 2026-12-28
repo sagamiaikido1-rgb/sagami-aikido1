@@ -406,6 +406,27 @@ main{padding-top:14px!important;padding-bottom:24px!important}#sched1 .section-t
 
 .jk-link{color:#8a6508;font-weight:700;text-decoration:underline;white-space:nowrap}
 </style>
+<style>
+  /* 稽古時間のページとの行き来は、フェードアウト→フェードインで切り替える */
+  html{background:#faf8f5}
+  html.jk-out body{opacity:0;transition:opacity .28s ease}
+  html.jk-in body{animation:jkIn .45s ease both}
+  @keyframes jkIn{from{opacity:0}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){html.jk-out body{transition:none}html.jk-in body{animation:none}}
+</style>
+<script>
+  (function(){
+    var H=document.documentElement;
+    function fin(){H.classList.remove('jk-out');H.classList.add('jk-in');setTimeout(function(){H.classList.remove('jk-in');},700);}
+    try{if(sessionStorage.getItem('jkFade')){sessionStorage.removeItem('jkFade');fin();}}catch(e){}
+    window.addEventListener('pageshow',function(e){if(e.persisted){try{sessionStorage.removeItem('jkFade');}catch(x){}fin();}});
+    window.jkGo=function(move){
+      try{sessionStorage.setItem('jkFade','1');}catch(e){}
+      H.classList.remove('jk-in');H.classList.add('jk-out');setTimeout(move,300);
+      setTimeout(function(){H.classList.remove('jk-out');},4000);
+    };
+  })();
+</script>
 </head>
 <body>
 <header>
@@ -468,7 +489,7 @@ main{padding-top:14px!important;padding-bottom:24px!important}#sched1 .section-t
     <div class="lt chigasaki"><b>茅ヶ崎</b><small>日曜・水曜</small><ul><li><i>朝</i>9:30〜11:30</li><li><i>夜</i>18:30〜20:30</li></ul></div>
     <div class="lt hiratsuka"><b>平塚</b><small>日曜</small><ul><li><i>昼</i>15:30〜16:30</li><li><i>夕</i>17:30〜18:30</li><li><i>夜</i>19:30〜20:30</li></ul></div>
     <div class="lt samukawa"><b>寒川</b><small>土曜</small><ul><li><i>昼</i>12:30〜14:30</li><li><i>夕</i>15:30〜17:30</li><li><i>夜</i>18:30〜20:30</li></ul></div>
-  </div><p>基本の曜日と時間帯です。日によって変わりますので、カレンダーでご確認ください。<a class="jk-link" href="join.html#keiko-jikan">クラス別の時間を見る ›</a></p></div>
+  </div><p>基本の曜日と時間帯です。日によって変わりますので、カレンダーでご確認ください。<a class="jk-link" href="keiko-jikan.html">クラス別の時間を見る ›</a></p></div>
   <p class="sched-alert">※スケジュールは予告なく変更になる可能性がありますので、予めご了承ください。</p>
   <div class="lt-main">
   <div class="sched-tabs">
@@ -736,6 +757,45 @@ main{padding-top:14px!important;padding-bottom:24px!important}#sched1 .section-t
 <script>
 /* 「定期稽古スケジュール」へのリンクで来たときは、稽古時間を開いておく */
 if(location.hash==='#regular-schedule'){document.getElementById('liteTimes').hidden=false;document.getElementById('regular-schedule').setAttribute('aria-expanded','true');}
+</script>
+<script>
+  /* 「稽古時間を見る」で入会案内へ移り、「戻る」で帰ってきたとき、押したリンクの位置に戻す */
+  (function(){
+    var K='jkFrom',NAME='スケジュール',links=[].slice.call(document.querySelectorAll('a.jk-link'));
+    function get(){try{return JSON.parse(sessionStorage.getItem(K)||'null');}catch(e){return null;}}
+    function del(){try{sessionStorage.removeItem(K);}catch(e){}}
+    function ym(){var t=document.getElementById('calTitle'),m=t&&t.textContent.match(/(\d{4})年(\d{1,2})月/);return m?m[1]*12+(+m[2]):0;}
+    links.forEach(function(a,i){a.addEventListener('click',function(){
+      var l=document.querySelector('.sched-tab.active');
+      try{sessionStorage.setItem(K,JSON.stringify({p:location.pathname,u:location.pathname+location.search,n:NAME,i:i,y:a.getBoundingClientRect().top,ym:ym(),tab:l?l.id:''}));}catch(e){}
+    });});
+    window.addEventListener('pageshow',function(e){if(e.persisted)del();});
+    var f=get();if(!f)return;
+    var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(f.p!==location.pathname||!(f.back||(nav&&nav.type==='back_forward')))return;
+    del();
+    var a=links[f.i];if(!a)return;
+    if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
+    var box=a.closest('#liteTimes');
+    if(box){box.hidden=false;var b=document.querySelector('.lt-btn');if(b)b.setAttribute('aria-expanded','true');}
+    var on=true,org=window.scrollTo;
+    function put(){if(on)org.call(window,{top:a.getBoundingClientRect().top+window.pageYOffset-f.y,behavior:'instant'});}
+    window.scrollTo=function(x,y){if(on&&x===0&&y===0)return put();return org.apply(window,arguments);};
+    function end(){on=false;window.scrollTo=org;}
+    ['touchstart','wheel','keydown','mousedown'].forEach(function(t){window.addEventListener(t,end,{once:true,passive:true});});
+    document.addEventListener('DOMContentLoaded',put);
+    var c=0,t=setInterval(function(){
+      if(f.ym&&ym()&&window.nextMonth){var d=f.ym-ym();f.ym=0;while(d>0){window.nextMonth();d--;}while(d<0){window.prevMonth();d++;}
+        var tb=f.tab&&document.getElementById(f.tab);if(tb&&!tb.classList.contains('active'))tb.click();}
+      put();if(!on||++c>25){clearInterval(t);end();}
+    },100);
+  })();
+</script>
+<script>
+  document.querySelectorAll('a.jk-link').forEach(function(a){a.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    e.preventDefault();window.jkGo(function(){location.href=a.href;});
+  });});
 </script>
 </body>
 </html>

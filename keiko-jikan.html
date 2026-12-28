@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LN1YTTGMGB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-LN1YTTGMGB');
+</script>
+
+<script>
+  // ページ表示位置を確実に制御する
+  // アンカー(#〜)がある場合はそのセクションへ、なければ必ずページ先頭へスクロールする
+  // Android Chrome等でのスクロール位置自動復元に対抗するため、複数のタイミングで実行する
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  function fixScrollPosition() {
+    if (window.location.hash) {
+      var target = document.querySelector(window.location.hash);
+      if (target) {
+        target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('DOMContentLoaded', fixScrollPosition);
+  window.addEventListener('load', function() {
+    fixScrollPosition();
+    setTimeout(fixScrollPosition, 50);
+    setTimeout(fixScrollPosition, 150);
+    setTimeout(fixScrollPosition, 300);
+    setTimeout(fixScrollPosition, 600);
+  });
+  // メニュー等の開閉やレイアウト変化が起きた後も、念のため一度だけ再補正する
+  setTimeout(fixScrollPosition, 1000);
+</script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>稽古時間（茅ヶ崎・平塚・寒川）｜相模合気道連盟</title>
+  <link rel="canonical" href="https://www.sagamiaikido.com/keiko-jikan.html">
+  <meta name="description" content="茅ヶ崎・平塚・寒川の各合気道道場の稽古時間を、曜日・時間帯・クラス別（子供・入門／一般）にまとめてご案内します。">
+  <meta property="og:title" content="稽古時間（茅ヶ崎・平塚・寒川）｜相模合気道連盟">
+  <meta property="og:description" content="茅ヶ崎・平塚・寒川の各合気道道場の稽古時間を、曜日・時間帯・クラス別（子供・入門／一般）にまとめてご案内します。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.sagamiaikido.com/keiko-jikan.html">
+  <meta property="og:site_name" content="相模合気道連盟">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#1a1a2e;--navy-light:#2d3561;--accent:#c0392b;--gold:#b8860b;--gold-light:#d4a017;--white:#ffffff;--cream:#faf8f5;--gray:#666666;--light:#f0ebe3;--border:#ddd5c8;--chigasaki:#1D9E75;--hiratsuka:#378ADD;--samukawa:#D85A30;--fujisawa:#9F77DD;}
+    *{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Noto Sans JP',sans-serif;background:var(--cream);color:#2c2c2c;line-height:1.8;}
+    header{background:rgba(26,26,46,0.95);backdrop-filter:blur(10px);position:sticky;top:0;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+    .header-inner{max-width:1100px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:68px;}
+    .logo{font-family:'Noto Serif JP',serif;font-size:19px;font-weight:700;color:var(--white);letter-spacing:2px;text-decoration:none;}
+    .logo span{font-size:10px;color:var(--gold-light);display:block;letter-spacing:2px;font-weight:400;}
+    nav{display:flex;}nav a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:13px;padding:8px 11px;transition:all .2s;position:relative;border-radius:8px;}
+    nav a::after{content:'';position:absolute;bottom:0;left:50%;right:50%;height:2px;background:var(--gold-light);transition:all .2s;}
+    nav a:hover::after,nav a.active::after{left:8px;right:8px;}nav a:hover,nav a.active{color:var(--white);background:rgba(255,255,255,0.12);}
+
+    /* ── PC：ドロップダウン（親メニュー） ── */
+    .nav-group{position:relative;}
+    .nav-group>.nav-parent{cursor:pointer;display:inline-flex;align-items:center;gap:3px;color:rgba(255,255,255,0.8);text-decoration:none;font-size:12.5px;padding:8px 10px;transition:all .2s;position:relative;border-radius:8px;white-space:nowrap;}
+    .nav-group:hover>.nav-parent,.nav-group.open>.nav-parent{color:var(--white);background:rgba(255,255,255,0.12);}
+    .nav-group > .nav-parent::before { content:''; order:1; flex:none; width:18px; height:18px; margin-left:5px; box-sizing:border-box; border:1.2px solid rgba(212,160,23,0.75); border-radius:50%; background:rgba(212,160,23,0.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a017' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/11px no-repeat; transition:transform .2s, background-color .2s; }.nav-group:hover > .nav-parent::before, .nav-group.open > .nav-parent::before { transform:rotate(180deg); background-color:rgba(212,160,23,0.25); }
+    .nav-dropdown{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:var(--navy);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:6px;min-width:140px;box-shadow:0 8px 24px rgba(0,0,0,0.35);opacity:0;visibility:hidden;transform:translateX(-50%) translateY(4px);transition:all .18s ease;z-index:1100;}
+    .nav-group:hover .nav-dropdown,.nav-group.open .nav-dropdown{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
+    .nav-dropdown a{display:block;padding:8px 12px;border-radius:6px;font-size:12px;white-space:nowrap;}
+    .nav-dropdown a::after{display:none;}
+    .nav-dropdown a:hover{background:rgba(255,255,255,0.1);}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;}
+    .hamburger span{display:block;width:24px;height:2px;background:var(--white);}
+    .mobile-nav{display:none;background:var(--navy);border-top:1px solid rgba(255,255,255,0.1);}
+    .mobile-nav a{display:block;padding:14px 24px;color:rgba(255,255,255,0.85);text-decoration:none;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .mobile-nav-acc{border-bottom:1px solid rgba(255,255,255,0.08);}.mobile-nav-acc-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;color:rgba(255,255,255,0.85);font-size:14px;background:none;border:none;text-align:left;cursor:pointer;font-family:inherit;}.mobile-nav-acc-btn::after{content:'';flex:none;width:30px;height:30px;margin:-6px 0;box-sizing:border-box;border:1.5px solid rgba(212,160,23,0.75);border-radius:50%;background:rgba(212,160,23,0.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a017' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/15px no-repeat;transition:transform .2s,background-color .2s;}.mobile-nav-acc.open .mobile-nav-acc-btn::after{transform:rotate(180deg);background-color:rgba(212,160,23,0.25);}.mobile-nav-acc-panel{max-height:0;overflow:hidden;transition:max-height .25s ease;background:rgba(0,0,0,0.18);}.mobile-nav-acc.open .mobile-nav-acc-panel{max-height:220px;}.mobile-nav-acc-panel a{padding:12px 24px 12px 40px;font-size:13px;color:rgba(255,255,255,0.7);border-bottom:1px solid rgba(255,255,255,0.06);}.mobile-nav-acc-panel a:last-child{border-bottom:none;}
+    .mobile-nav.open{display:block;}
+    .page-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 60%,#1a3a5c 100%);padding:64px 24px 48px;text-align:center;border-bottom:none;}
+    .page-label{font-size:11px;letter-spacing:4px;color:var(--gold-light);text-transform:uppercase;margin-bottom:10px;}
+    .page-title{font-family:'Noto Serif JP',serif;font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:6px;color:#fff;}
+    .page-line{width:60px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--gold));margin:14px auto 0;}
+    main{max-width:1000px;margin:0 auto;padding:64px 24px;}
+    .dojo-section{margin-bottom:64px;}
+    .dojo-header{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding-bottom:14px;border-bottom:2px solid var(--light);}
+    .dojo-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+    .dojo-section-name{font-family:'Noto Serif JP',serif;font-weight:700;font-size:22px;color:var(--navy);letter-spacing:3px;}
+    .dojo-section-sub{font-size:12px;color:var(--gray);letter-spacing:1px;margin-top:2px;}
+    .access-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+    .access-info{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+    .access-info h4{font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:14px;font-weight:700;}
+    .access-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;align-items:flex-start;}
+    .access-row:last-child{border-bottom:none;}
+    .access-row-label{color:var(--gold);font-size:11px;font-weight:700;min-width:50px;margin-top:2px;}
+    .access-row-val{color:var(--navy);line-height:1.8;}
+    .map-wrap{border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+    .map-wrap iframe{width:100%;height:300px;border:none;display:block;}
+    .closed-badge{display:inline-block;background:var(--light);color:var(--gray);font-size:11px;border-radius:999px;padding:3px 12px;font-weight:700;margin-left:8px;vertical-align:middle;}
+    footer{background:var(--navy);color:rgba(255,255,255,0.55);text-align:center;padding:48px 20px;font-size:12px;line-height:2.4;}
+    .footer-logo{font-family:'Noto Serif JP',serif;font-weight:700;font-size:18px;color:var(--white);letter-spacing:3px;margin-bottom:10px;}
+    footer a{color:rgba(255,255,255,0.7);text-decoration:none;}
+    .footer-divider{width:40px;height:1px;background:rgba(255,255,255,0.2);margin:16px auto;}
+    @media(max-width:900px){nav{display:none;}.hamburger{display:flex;}main{padding:48px 20px;}.access-grid{grid-template-columns:1fr;}.map-wrap iframe{height:240px;}}
+  
+    .dojo-section-en{font-size:12px;color:#8a6508;letter-spacing:2px;line-height:1.6}
+    .nb{display:inline-block}
+
+.jk-link{color:#8a6508;font-weight:700;text-decoration:underline;white-space:nowrap}
+</style>
+<style>
+.jk{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);margin:14px 0 10px;color:var(--navy)}
+.jk th,.jk td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--border);font-size:16px;font-weight:600;white-space:nowrap}
+.jk thead th{background:var(--navy);color:#fff;font-size:15px}.jk small{display:block;font-size:12px;font-weight:400;opacity:.85}
+.jk tr>th[scope=row] b{font-size:17px;margin-right:8px}.jk tr>th[scope=row] span{font-size:14px;font-weight:700}
+.jk .jk-d th{color:#fff;text-align:left;padding:6px 14px}.jk .jk-d i{font-style:normal;font-size:13px;border:1px solid #fff;border-radius:99px;padding:1px 10px}
+.c1 .jk-d th{background:#0f7a57}.c2 .jk-d th{background:#1c66b8}.c3 .jk-d th{background:#c2461a}.c4 .jk-d th{background:#7446c4}
+.jk .alt th,.jk .alt td{color:#5c6070;font-weight:400;background:#faf9f6}.jk .alt th span{font-weight:400}
+
+@media(max-width:600px){.jk th,.jk td{padding:4px 3px;font-size:14.5px}.jk thead th{font-size:13.5px}.jk small{font-size:11px}.jk tr>th[scope=row] b{margin-right:5px;font-size:15.5px}.jk tr>th[scope=row] span{font-size:13px}.jk .jk-d th{padding:3px 10px}}
+
+main.kj{max-width:840px;padding:18px 24px 32px}
+.kj-top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--light);padding-bottom:8px;margin-bottom:10px}
+.kj-top h1{font-family:'Noto Serif JP',serif;font-size:24px;letter-spacing:3px;color:var(--navy);line-height:1.4}
+.kj .lead-text{font-size:14.5px;line-height:1.65;color:#555;margin-bottom:8px}.kj .timetable-note{font-size:13px;color:#555}
+.jk-s{color:#8a6508;font-weight:700;text-decoration:underline}
+.kj-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--navy);color:var(--gold-light);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
+.kj .jk{margin-top:8px}
+@media(min-width:601px) and (max-height:760px){main.kj{padding-top:8px}.kj .jk th,.kj .jk td{padding:2.5px 8px;font-size:15px}.kj-top{padding-bottom:5px;margin-bottom:5px}.kj .jk-d th{padding:2px 14px}.kj .lead-text{margin-bottom:4px}}
+@media(max-width:600px){main.kj{padding:8px 14px 14px}.kj-top{padding-bottom:4px;margin-bottom:6px}.kj-top h1{font-size:20px}.kj .lead-text{font-size:13px;line-height:1.5;margin-bottom:4px}
+ .kj .jk-d th{padding:2px 10px}.kj .jk{margin:6px 0}
+ .kj-back{position:fixed;left:0;right:0;bottom:0;z-index:900;border-radius:0;border-top:1px solid var(--gold);font-size:16px;min-height:48px;padding-bottom:env(safe-area-inset-bottom,0px)}
+ body{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:600px) and (max-height:680px){.kj .lead-text br{display:none}.kj .lead-text{font-size:12px;line-height:1.4}main.kj{padding-top:4px}.kj-top{padding-bottom:1px;margin-bottom:3px}.kj-top h1{font-size:18px}.kj .jk{margin:4px 0}
+ .kj .jk th,.kj .jk td{padding:1.5px 3px;font-size:14px;line-height:1.55}.kj .jk thead th{font-size:13px;line-height:1.35}.kj .jk .jk-d th{padding:0 10px;font-size:13.5px;line-height:1.6}}
+@media(max-width:600px) and (max-height:680px){.kj .jk .jk-d i{display:inline-block;line-height:1.25;padding:0 8px;font-size:12px}}
+@media(max-width:600px) and (max-height:600px){.kj .jk th,.kj .jk td{padding:0 3px;line-height:1.55}.kj .jk .jk-d th{line-height:1.5}.kj-back{min-height:42px}body{padding-bottom:42px}.kj .timetable-note{font-size:12px;line-height:1.4}}
+</style>
+<style>
+  /* 稽古時間のページとの行き来は、フェードアウト→フェードインで切り替える */
+  html{background:#faf8f5}
+  html.jk-out body{opacity:0;transition:opacity .28s ease}
+  html.jk-in body{animation:jkIn .45s ease both}
+  @keyframes jkIn{from{opacity:0}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){html.jk-out body{transition:none}html.jk-in body{animation:none}}
+</style>
+<script>
+  (function(){
+    var H=document.documentElement;
+    function fin(){H.classList.remove('jk-out');H.classList.add('jk-in');setTimeout(function(){H.classList.remove('jk-in');},700);}
+    try{if(sessionStorage.getItem('jkFade')){sessionStorage.removeItem('jkFade');fin();}}catch(e){}
+    window.addEventListener('pageshow',function(e){if(e.persisted){try{sessionStorage.removeItem('jkFade');}catch(x){}fin();}});
+    window.jkGo=function(move){
+      try{sessionStorage.setItem('jkFade','1');}catch(e){}
+      H.classList.remove('jk-in');H.classList.add('jk-out');setTimeout(move,300);
+      setTimeout(function(){H.classList.remove('jk-out');},4000);
+    };
+  })();
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a class="logo" href="index.html">相模合気道連盟<span>SAGAMI AIKIDO FEDERATION</span></a>
+    <nav>
+      <a href="index.html">ホーム</a>
+      <a href="news.html">お知らせ</a>
+      <div class="nav-group">
+        <span class="nav-parent">連盟について</span>
+        <div class="nav-dropdown">
+          <a href="index.html#dojos">道場紹介</a>
+          <a href="history.html">沿革</a>
+          <a href="instructors.html">指導者</a>
+        </div>
+      </div>
+      <a href="join.html">入会案内</a>
+      <div class="nav-group">
+        <span class="nav-parent">スケジュール・アクセス</span>
+        <div class="nav-dropdown">
+          <a href="schedule.html#calendar-schedule">スケジュール</a>
+          <a href="access.html">アクセス</a>
+        </div>
+      </div>
+      <a href="photos.html">写真</a>
+      <a href="contact.html">ご連絡先</a>
+      <a href="links.html">リンク</a>
+    </nav>
+    <div class="hamburger" onclick="document.getElementById('mn').classList.toggle('open')"><span></span><span></span><span></span></div>
+  </div>
+  <div class="mobile-nav" id="mn">
+    <a href="index.html">ホーム</a>
+    <a href="news.html">お知らせ</a>
+    <div class="mobile-nav-acc">
+      <button type="button" class="mobile-nav-acc-btn" onclick="this.parentElement.classList.toggle('open')">連盟について</button>
+      <div class="mobile-nav-acc-panel">
+        <a href="index.html#dojos">道場紹介</a>
+        <a href="history.html">沿革</a>
+        <a href="instructors.html">指導者</a>
+      </div>
+    </div>
+    <a href="join.html">入会案内</a>
+    <div class="mobile-nav-acc">
+      <button type="button" class="mobile-nav-acc-btn" onclick="this.parentElement.classList.toggle('open')">スケジュール・アクセス</button>
+      <div class="mobile-nav-acc-panel">
+        <a href="schedule.html#calendar-schedule">スケジュール</a>
+        <a href="access.html">アクセス</a>
+      </div>
+    </div>
+    <a href="photos.html">写真</a>
+    <a href="contact.html">ご連絡先</a>
+    <a href="links.html">リンク</a>
+  </div>
+</header>
+
+<main class="kj">
+  <div class="kj-top"><h1 id="keiko-jikan">稽古時間</h1><a class="kj-back" id="kjBack" href="index.html">← トップページに戻る</a></div>
+  <p class="lead-text">基本の曜日と時間です。施設の都合で「変更時」の時間帯になる日があります。<br>お越しの前に<a class="jk-s" href="schedule.html#calendar-schedule">今月のスケジュール</a>をご確認ください。</p>
+  <table class="jk"><thead><tr><th scope="col">時間帯</th><th scope="col">子供・入門<small>大人の初心者も歓迎</small></th><th scope="col">一般<small>15歳以上</small></th></tr></thead>
+<tbody class="c1"><tr class="jk-d"><th colspan="3" scope="rowgroup">茅ヶ崎合気会（茅ヶ崎道場）</th></tr><tr class=""><th scope="row"><b>朝</b><span>日曜</span></th><td>9:30〜10:30</td><td>10:30〜11:30</td></tr><tr class=""><th scope="row"><b>夜</b><span>水曜</span></th><td>18:30〜19:30</td><td>19:30〜20:30</td></tr></tbody>
+<tbody class="c2"><tr class="jk-d"><th colspan="3" scope="rowgroup">平塚合気会（平塚道場）</th></tr><tr class=""><th scope="row"><b>昼</b><span>日曜</span></th><td>15:30〜16:30</td><td>15:30〜16:30</td></tr><tr class="alt"><th scope="row"><b>夕</b><span>変更時</span></th><td>17:30〜18:30</td><td>17:30〜18:30</td></tr><tr class="alt"><th scope="row"><b>夜</b><span>変更時</span></th><td>19:30〜20:30</td><td>19:30〜20:30</td></tr></tbody>
+<tbody class="c3"><tr class="jk-d"><th colspan="3" scope="rowgroup">相模合気会（寒川道場）</th></tr><tr class=""><th scope="row"><b>昼</b><span>土曜</span></th><td>12:30〜13:30</td><td>13:30〜14:30</td></tr><tr class="alt"><th scope="row"><b>夕</b><span>変更時</span></th><td>15:30〜16:30</td><td>16:30〜17:30</td></tr><tr class="alt"><th scope="row"><b>夜</b><span>変更時</span></th><td>18:30〜19:30</td><td>19:30〜20:30</td></tr></tbody>
+<tbody class="c4"><tr class="jk-d"><th colspan="3" scope="rowgroup">湘南台合気会（藤沢道場）　<i>休止中</i></th></tr></tbody>
+  </table>
+  <p class="timetable-note" style="margin-bottom:0">※ 茅ヶ崎の日曜日は「夜」になる場合があります。</p>
+</main>
+
+<footer>
+  <div class="footer-logo">相模合気道連盟</div>
+  <div>神奈川県茅ヶ崎市・平塚市・寒川町・藤沢市</div>
+  <div class="footer-divider"></div>
+  <div><a href="index.html">ホーム</a> ／ <a href="schedule.html">スケジュール</a> ／ <a href="join.html">入会案内</a> ／ <a href="contact.html">ご連絡先</a> ／ <a href="privacy.html">プライバシーポリシー</a></div>
+  <div style="margin-top:12px">© 2026 相模合気道連盟</div>
+</footer>
+
+<script>
+  // モバイルメニュー：リンクをタップしたら自動で閉じる
+  document.querySelectorAll('.mobile-nav a').forEach(function(a){
+    a.addEventListener('click', function(){
+      var menu = document.querySelector('.mobile-nav');
+      if(menu) menu.classList.remove('open');
+    });
+  });
+
+  // PC用ドロップダウン：クリック（タップ）で開閉
+  // iPad Safari等、:hoverが効かないタッチデバイスでも確実に動作するようにする
+  document.querySelectorAll('nav .nav-group > .nav-parent').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var group = btn.parentElement;
+      var wasOpen = group.classList.contains('open');
+      document.querySelectorAll('nav .nav-group.open').forEach(function(g){
+        if(g !== group) g.classList.remove('open');
+      });
+      group.classList.toggle('open', !wasOpen);
+    });
+  });
+  document.addEventListener('click', function(){
+    document.querySelectorAll('nav .nav-group.open').forEach(function(g){
+      g.classList.remove('open');
+    });
+  });
+  document.querySelectorAll('.nav-dropdown a').forEach(function(a){
+    a.addEventListener('click', function(){
+      document.querySelectorAll('nav .nav-group.open').forEach(function(g){
+        g.classList.remove('open');
+      });
+    });
+  });
+</script>
+<script>
+  /* どのページから来たかを覚えておき、「戻る」で元のページの元の場所へ戻る。直接開いたときはトップページへ */
+  (function(){
+    var b=document.getElementById('kjBack'),f=null,len=history.length,same=false;
+    try{f=JSON.parse(sessionStorage.getItem('jkFrom')||'null');}catch(e){}
+    if(f&&f.u&&f.n){b.textContent='← '+f.n+'に戻る';b.setAttribute('href',f.u);
+      try{same=new URL(document.referrer).origin===location.origin&&new URL(document.referrer).pathname===f.p;}catch(e){}}
+    b.addEventListener('click',function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+      e.preventDefault();
+      if(f&&f.u){f.back=1;try{sessionStorage.setItem('jkFrom',JSON.stringify(f));}catch(x){}}
+      window.jkGo(function(){if(same&&history.length===len)history.back();else location.href=b.href;});
+    });
+  })();
+</script>
+</body></html>
