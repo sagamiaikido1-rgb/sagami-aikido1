@@ -257,6 +257,17 @@
       #aplDays{grid-template-columns:1fr 1fr}
       #aplGoCard{max-width:480px}
     }
+    /* 申込結果の記録(2026-12-31 追加) */
+    .apr-t{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px;font-variant-numeric:tabular-nums}
+    .apr-t th,.apr-t td{border-bottom:1px solid var(--border);padding:8px 5px;text-align:left;vertical-align:top}
+    .apr-t th{font-size:12px;font-weight:500;color:var(--text2)}
+    .apr-t .n{text-align:right;white-space:nowrap}
+    .apr-t .d{white-space:nowrap;font-weight:700}
+    .apr-t .s{font-size:13px;color:var(--text2);line-height:1.5}
+    .apr-t tfoot td{font-weight:700;border-bottom:0}
+    #aplPast details{border-top:1px solid var(--border)}
+    #aplPast summary{cursor:pointer;padding:12px 2px;min-height:44px;font-size:16px}
+    #aplPast summary b{margin-right:8px}
     /* 抽選分析(2026-11 追加) */
     .ana-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
     .ana-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px;}
@@ -335,7 +346,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-28</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-31</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -431,12 +442,14 @@
         <h3 id="aplTitle">🗳 抽選申込（茅ヶ崎・総合体育館）</h3>
         <div class="sp-room skw-place" style="margin-bottom:10px"><button id="aplPlaceC" class="on" onclick="aplPlace('c')">茅ヶ崎</button><button id="aplPlaceS" onclick="aplPlace('s')">寒川</button><button id="aplPlaceH" onclick="aplPlace('h')">平塚</button></div>
         <div class="apl-bar">
-          <div class="month-select" style="margin:0"><label style="font-size:13px;color:var(--text2)">対象年月</label><input type="month" id="aplMonth" onchange="aplLoadAny()"></div>
+          <div class="month-select" style="margin:0"><label style="font-size:13px;color:var(--text2)">対象年月</label><input type="month" id="aplMonth" onchange="aplPick()"></div>
           <button class="btn-primary ana-run" id="aplRunBtn" onclick="aplRunNow()">🔄 今すぐ読み取る</button>
         </div>
         <div id="aplRun"></div>
         <div id="aplHead"></div>
       </div>
+      <!-- これまでの申込結果（2026-12-31 追加）。3道場共通 -->
+      <div class="section-card sp-card" id="aplPast" style="display:none"></div>
       <div id="aplDays"></div>
       <div class="section-card sp-card" id="aplGoCard" style="display:none">
         <button class="btn-primary sp-go" id="aplGo" onclick="submitDays()">確定する</button>
@@ -840,7 +853,7 @@
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">1</div>
-            <div style="font-size:14px;line-height:1.7;">「🗳 抽選申込」タブを開く（申込中の月が自動で出ます）</div>
+            <div style="font-size:14px;line-height:1.7;">「🗳 抽選申込」タブを開く（申込中の月が自動で出ます。<b>締切を過ぎると、自動で次の月に変わります</b>。終わった月の件数は「📁 これまでの申込結果」で道場ごと・月ごとに見られます）</div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start;">
             <div style="background:#1a1a2e;color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;">2</div>
@@ -1688,9 +1701,117 @@
     }catch(e){}
   }
 
+  // ── 申込が終わった月の結果と、次の月への自動切り替え（2026-12-31 追加）──
+  // 締切: 茅ヶ崎=2か月前の15日24時 / 寒川=14日24時 / 平塚=予約サイトが使える最後の日の23時。過ぎたら次の月を開く。
+  // 結果は自動処理が月ごとに残している plan/ の記録から出す（読むだけ）。記録があるのは 2027年2月分から。
+  const APR_FIRST='2027-02',APR_NAME={c:'茅ヶ崎',s:'寒川',h:'平塚'};
+  let aplPicked=false;const aprCache={};
+  function ymAdd(ym,k){const [y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,7);}
+  function htkClosedDay(d){const m=d.getUTCMonth()+1,n=d.getUTCDate();return (d.getUTCDay()===1&&n>=22&&n<=28)||(m===12&&n>=29)||(m===1&&n<=3);}   // hiratsuka_flow.py の closed_day と同じ
+  function aplCloseAt(w,ym){   // 申込が終わる日時（aplJstNow と同じ表し方）
+    if(w==='c')return aplDeadline(ym,16,0);
+    if(w==='s')return aplDeadline(ym,15,0);
+    const d=new Date(aplDeadline(ym,1,0));d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(0);
+    while(htkClosedDay(d))d.setUTCDate(d.getUTCDate()-1);
+    d.setUTCHours(23);return d;
+  }
+  function aplClosed(w,ym){return aplJstNow()>=aplCloseAt(w,ym);}
+  function aplDefaultYm(w){const ym=ymAdd(aplJstNow().toISOString().slice(0,7),2);return aplClosed(w,ym)?ymAdd(ym,1):ym;}
+  function aplCloseText(w,ym){const d=aplCloseAt(w,ym);if(w!=='h')d.setUTCDate(d.getUTCDate()-1);return `${d.getUTCMonth()+1}/${d.getUTCDate()} ${w==='h'?'23:00':'23:59'}`;}
+  window.aplPick=function(){aplPicked=true;aplLoadAny();};
+  window.aplGoNext=function(){aplPicked=false;document.getElementById('aplMonth').value=aplDefaultYm(aplWhere);aplLoadAny();window.scrollTo({top:0});};
+  // 開いたままの画面も、締切を過ぎたら次の月に切り替える
+  function aplRoll(){
+    const inp=document.getElementById('aplMonth');
+    if(document.hidden||aplPicked||!inp.value||!document.getElementById('tab-apply').classList.contains('active'))return;
+    if(inp.value!==aplDefaultYm(aplWhere)){inp.value=aplDefaultYm(aplWhere);aplLoadAny();aplPastLoad();}
+  }
+  document.addEventListener('visibilitychange',aplRoll);setInterval(aplRoll,60000);
+
+  const aprMd=t=>t.length>11?`${+t.slice(5,7)}/${+t.slice(8,10)} ${t.slice(11,16)}`:t;   // "2026-12-15 23:55" → "12/15 23:55"
+  // → {ym, at, rows:[{day, ng, n, sub, oth}], note}。記録がなければ null
+  async function aprGet(w,ym){
+    const k=w+ym;if(aprCache[k])return aprCache[k];
+    const st=await repoJson('plan/'+{c:'',s:'samukawa_',h:'hiratsuka_'}[w]+`flow_${ym}.json`);
+    if(!st)return null;
+    let sd=null,names={};
+    try{const x=await getDoc(doc(db,'lottery_requests',{c:'',s:'samukawa_',h:'hiratsuka_'}[w]+ym));if(x.exists())sd=x.data();}catch(e){}
+    if(w!=='c')try{const x=await getDoc(doc(db,'lottery_settings',{s:'samukawa_names',h:'hiratsuka_names'}[w]));if(x.exists())names=x.data().names||{};}catch(e){}
+    const no=g=>!!(sd&&sd.days&&sd.days[g]&&sd.days[g].ok===false);
+    let out;
+    if(w==='c')out=await aprChigasaki(ym,st,no);
+    else{
+      const who=i=>names[String(i)]?escH(names[String(i)]):'ID'+escH(i);
+      out={at:st.at,rows:st.days.map(d=>{
+        const cur=st.current[d]||[],x=new Date(d+'T00:00:00'),o=(st.others||{})[d],off=w==='h'&&!st.slot[d];
+        return {day:`${x.getMonth()+1}/${x.getDate()}（${'日月火水木金土'[x.getDay()]}）${w==='s'?'昼':off?'':htkSlot[st.slot[d]].slice(0,1)}`,
+          ng:off?'施設が使えない日':no(d)&&!cur.length?'×（申し込まない）':'',n:cur.length,oth:o,
+          sub:cur.map(c=>w==='s'?who(c):who(c.split('@')[0])+(c.endsWith('@full')?'（全面）':'')).join('・')};})};
+    }
+    out.ym=ym;out.failed=((w==='c'?(st.check&&st.check.failed):st.failed)||[]).length;
+    if(aplClosed(w,ym))aprCache[k]=out;
+    return out;
+  }
+  // 茅ヶ崎: 最後に読んだ申込に、そのあと自動処理が申し込んだ分（IDごとの記録）を足したものが最終
+  async function aprChigasaki(ym,st,no){
+    const ck=st.check,base=(ck&&ck.current)||st.current||{},at0=(ck&&ck.at)||st.created||'',cur={};
+    Object.entries(base).forEach(([k,ids])=>{cur[k]=new Set(ids.map(Number));});
+    const hist=((await repoText(`plan/history_${ym}.jsonl`))||'').split('\n').map(l=>{try{return JSON.parse(l);}catch(e){return null;}}).filter(Boolean);
+    const when={};let after=0,last=at0;
+    hist.forEach(h=>{
+      const k=h.slot+(h.room==='kenjo'?' 柔剣':''),set=cur[k]=cur[k]||new Set();
+      if(h.at>at0){after++;if(h.do==='add')set.add(h.id);else set.delete(h.id);if(h.at>last)last=h.at;}
+      if(h.do==='add')when[k+'#'+h.id]=h.at.slice(0,10);
+    });
+    const rows=st.slots.map(s=>{
+      const J=[...(cur[s.g]||[])],K=[...(cur[s.g+' 柔剣']||[])],r=((ck&&ck.rows)||[]).find(x=>x.g===s.g),by={};
+      [...J.map(i=>s.g+'#'+i),...K.map(i=>s.g+' 柔剣#'+i)].forEach(k=>{const d=when[k]||'';by[d]=(by[d]||0)+1;});
+      const ds=Object.keys(by).filter(Boolean).sort().map(d=>`${+d.slice(5,7)}/${+d.slice(8)}に${by[d]}件`);
+      if(by['']&&ds.length)ds.push(`日付の記録なし${by['']}件`);
+      const n=J.length+K.length;
+      return {day:aplDay(s.g),ng:no(s.g)&&!n?'×（申し込まない）':'',n,oth:r?r.others:null,
+        sub:(K.length?`うち柔剣道場${K.length}件<br>`:'')+(ds.length?'申し込んだ日：'+ds.join('・'):'')};
+    });
+    return {at:at0,rows,after,last};
+  }
+  function aprSum(o){const a=o.rows.filter(r=>r.n);return `合計${a.reduce((t,r)=>t+r.n,0)}件（${a.length}日）`;}
+  function aprTable(w,o){
+    return `<table class="apr-t"><thead><tr><th>稽古日</th><th class="n">連盟</th><th class="n">他団体</th><th>内訳</th></tr></thead><tbody>`
+      +o.rows.map(r=>r.ng?`<tr><td class="d">${r.day}</td><td colspan="3" class="s">${r.ng}</td></tr>`
+        :`<tr><td class="d">${r.day}</td><td class="n"><b>${r.n}件</b></td><td class="n">${r.oth==null?'—':r.oth+'件'}</td><td class="s">${r.sub||''}</td></tr>`).join('')
+      +`</tbody><tfoot><tr><td>合計</td><td class="n">${o.rows.reduce((t,r)=>t+r.n,0)}件</td><td></td><td></td></tr></tfoot></table>`
+      +`<p class="sp-note">予約サイトを最後に読んだのは ${escH(aprMd(o.at||''))} です（他団体の件数はこの時点）。`
+      +(o.after?`連盟の件数には、そのあと ${escH(aprMd(o.last))} までの申込の追加・変更も入っています。`:'')
+      +(o.failed?`<br>⚠ 読めなかったIDが${o.failed}つあるため、実際の件数はこれより多いことがあります。`:'')+'</p>';
+  }
+  // 選んだ月の申込が終わっていれば、○×の代わりに結果だけを出す → true
+  async function aprShow(w,ym,head){
+    if(!aplClosed(w,ym))return false;
+    const o=await aprGet(w,ym),nx=aplDefaultYm(w);
+    if(aplWhere!==w||document.getElementById('aplMonth').value!==ym)return true;
+    document.getElementById(head).innerHTML=`<div class="sp-title">${+ym.slice(5)}月分 ${APR_NAME[w]} 申込結果</div>`
+      +`<div class="sp-warn">この月の申込は <b>${aplCloseText(w,ym)}</b> に終わりました。</div>`
+      +(o?`<div class="sp-line"><b>${aprSum(o)}</b></div>`+aprTable(w,o):'<p class="sp-note">この月の申込の記録はありません（記録は2027年2月分からです）。</p>')
+      +(ym<nx?`<button class="btn-primary sp-go" style="margin-top:12px" onclick="aplGoNext()">次の ${+nx.slice(5)}月分を見る</button>`:'');
+    return true;
+  }
+  // 「これまでの申込結果」: 終わった月を新しい順に（最大12か月。もっと前は対象年月で選ぶ）
+  async function aplPastLoad(){
+    const w=aplWhere,box=document.getElementById('aplPast'),yms=[];
+    for(let ym=ymAdd(aplDefaultYm(w),-1);ym>=APR_FIRST&&yms.length<12;ym=ymAdd(ym,-1))yms.push(ym);
+    if(!yms.length){box.style.display='none';return;}
+    const os=await Promise.all(yms.map(ym=>aprGet(w,ym).catch(e=>{console.error(e);return null;})));
+    if(aplWhere!==w)return;
+    const open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.k));
+    box.innerHTML=`<h3 style="margin-bottom:6px">📁 これまでの申込結果（${APR_NAME[w]}）</h3>`
+      +yms.map((ym,i)=>{const o=os[i],k=w+ym;return `<details data-k="${k}" ${open.has(k)?'open':''}><summary><b>${+ym.slice(0,4)}年${+ym.slice(5)}月分</b>${o?aprSum(o):'記録を読めませんでした'}<span class="sp-sub" style="display:block">${aplCloseText(w,ym)} に申込終了</span></summary>${o?aprTable(w,o):''}</details>`;}).join('');
+    box.style.display='';
+  }
+
   window.openApplyTab=function(){
     const inp=document.getElementById('aplMonth');
-    if(!inp.value){const now=aplJstNow();const t=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+(now.getUTCDate()>15?3:2),1));inp.value=t.toISOString().slice(0,7);}
+    if(!aplPicked||!inp.value)inp.value=aplDefaultYm(aplWhere);   // 自分で月を選んでいなければ、いつも申込中（終わっていれば次）の月
+    aplPastLoad();
     if(!document.getElementById('aplRunBtn').disabled)aplCheckRunning();
     if(aplWhere==='s'){if(!skw||skw.ym!==inp.value)skwLoad();return;}
     if(aplWhere==='h'){if(!htk||htk.ym!==inp.value)htkLoad();return;}
@@ -1701,12 +1822,13 @@
     const ym=document.getElementById('aplMonth').value;if(!ym)return;
     document.getElementById('aplHead').innerHTML='<p class="sp-note">読み込み中...</p>';
     document.getElementById('aplDays').innerHTML='';document.getElementById('aplGoCard').style.display='none';
+    if(aplClosed('c',ym)){apl=null;await aprShow('c',ym,'aplHead');return;}
     const st=await repoJson(`plan/flow_${ym}.json`);
     let saved=null,names={};
     try{const s=await getDoc(doc(db,'lottery_requests',ym));if(s.exists())saved=s.data();}catch(e){}
     try{const s=await getDoc(doc(db,'lottery_settings','names'));if(s.exists())names=s.data().names||{};}catch(e){}
     if(!st||st.version!==3){
-      document.getElementById('aplHead').innerHTML=`<p class="sp-note">この月の申込案はまだありません。毎月1日の0時すぎに自動で作られます。</p>`;
+      document.getElementById('aplHead').innerHTML=`<p class="sp-note">この月の申込案はまだありません。${ym===aplDefaultYm('c')&&aplJstNow().getUTCDate()>15?`${aplJstNow().getUTCMonth()+1}月18日の12時ごろに、仮の案が自動で出ます。`:'申込期間の前の月の18日12時ごろに仮の案、1日の0時すぎに正式な案が自動で作られます。'}</p>`;
       apl=null;return;
     }
     const dec={};
@@ -1991,10 +2113,9 @@
     if(w!=='c')document.getElementById('aplGoCard').style.display='none';
     document.getElementById('skwWrap').style.display=w==='s'?'':'none';
     document.getElementById('htkWrap').style.display=w==='h'?'':'none';
-    const inp=document.getElementById('aplMonth'),now=aplJstNow();
-    // 平塚の申込期間は2か月前の1日〜末日なので、いつ開いても2か月先
-    const t=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+(w==='h'?2:(now.getUTCDate()>(w==='s'?14:15)?3:2)),1));
-    inp.value=t.toISOString().slice(0,7);
+    const inp=document.getElementById('aplMonth');
+    aplPicked=false;inp.value=aplDefaultYm(w);   // 申込中の月。締切を過ぎていれば次の月
+    document.getElementById('aplPast').style.display='none';aplPastLoad();
     document.getElementById('aplRun').innerHTML='';
     aplLoadAny();
     aplCheckRunning();
@@ -2008,6 +2129,7 @@
     const ym=document.getElementById('aplMonth').value;if(!ym)return;
     document.getElementById('skwHead').innerHTML='<p class="sp-note">読み込み中...</p>';
     document.getElementById('skwDays').innerHTML='';document.getElementById('skwGoCard').style.display='none';
+    if(aplClosed('s',ym)){skw=null;await aprShow('s',ym,'skwHead');return;}
     const st=await repoJson(`plan/samukawa_flow_${ym}.json`);
     let saved=null,names={};
     try{const x=await getDoc(doc(db,'lottery_requests','samukawa_'+ym));if(x.exists())saved=x.data();}catch(e){}
@@ -2129,6 +2251,7 @@
     const ym=document.getElementById('aplMonth').value;if(!ym)return;
     document.getElementById('htkHead').innerHTML='<p class="sp-note">読み込み中...</p>';
     document.getElementById('htkDays').innerHTML='';document.getElementById('htkGoCard').style.display='none';
+    if(aplClosed('h',ym)){htk=null;await aprShow('h',ym,'htkHead');return;}
     const st=await repoJson(`plan/hiratsuka_flow_${ym}.json`);
     let saved=null,names={};
     try{const x=await getDoc(doc(db,'lottery_requests','hiratsuka_'+ym));if(x.exists())saved=x.data();}catch(e){}
@@ -2137,11 +2260,23 @@
       document.getElementById('htkHead').innerHTML='<p class="sp-note">この月の平塚の申込案はまだありません。申込期間の前の月の25日に自動で作られます。</p>';
       htk=null;return;
     }
+    // 申込期間の前（と、始まってすぐ予約サイトを読めるまで）は、時間がまだ分からない。いつもの決まりで作った仮の案だけを見せる
+    if(!st.days.some(d=>st.slot[d])&&aplJstNow()<aplDeadline(ym,6,0)){htk=null;htkPreview(ym,st,names);return;}
     const dec={};
     st.days.forEach(d=>{const v=saved&&saved.days&&saved.days[d];dec[d]=st.slot[d]?(v?v.ok!==false:true):false;});
     htk={ym,st,doc:saved,names,dec};
     htkRender();
   };
+
+  function htkPreview(ym,st,names){   // 団体の順番は hiratsuka_flow.py の base_plan と同じ（全部の日曜が昼に使えるとしたとき）
+    const [y,m]=ym.split('-').map(Number),sm=new Date(Date.UTC(y,m-3,1)).getUTCMonth()+1,zen=st.zenmen||[],half=st.ids.filter(i=>!zen.includes(i));
+    const suns=q=>{const [a,b]=q.split('-').map(Number);let n=0;for(let d=new Date(Date.UTC(a,b-1,1));d.getUTCMonth()===b-1;d.setUTCDate(d.getUTCDate()+1))if(d.getUTCDay()===0)n++;return n;};
+    let k=0;for(let q='2027-02';q<ym;q=ymAdd(q,1))k+=q==='2027-02'?3:suns(q);
+    const who=i=>names[String(i)]?escH(names[String(i)]):'ID'+i;
+    document.getElementById('htkHead').innerHTML=`<div class="sp-title">${m}月分 平塚 抽選申込</div>`
+      +`<div class="sp-warn">予約サイトをまだ読めない時期のため、<b>いつもの決まりで作った仮の案</b>です。${sm}月に入って予約サイトを読むと、使える時間と団体が決まり、○×を付けて確定できるようになります${sm===1?'（年末年始は1月3日まで予約サイトが休みです）':''}。</div>`;
+    document.getElementById('htkDays').innerHTML=st.days.map((d,n)=>`<div class="sp-day"><div class="sp-top"><div class="sp-name">${htkDay(d)}</div></div><div class="sp-line">昼（15〜17時）・${zen.length+(half.length?1:0)}件の予定</div><div class="sp-ids">${[...zen.map(i=>who(i)+'（全面）'),...(half.length?[who(half[(k+n)%half.length])]:[])].join('・')}</div></div>`).join('');
+  }
 
   function htkRender(){
     const st=htk.st,[y,m]=htk.ym.split('-').map(Number);
@@ -2372,6 +2507,7 @@
   window.anaRunNow=async function(){
     const ym=document.getElementById('anaMonth').value;
     if(!ym){showToast('対象年月を選んでください');return;}
+    if(anaWhere!=='c'&&aplClosed(anaWhere,ym)){anaRunMsg('この月の申込は終わっています。最後の結果を残すため、読み直しはしません。','ng');return;}
     await anaLoadTok();
     if(!anaTok()){anaShowTokenForm();return;}
     anaBtn(true);anaRunMsg('読み取りを頼んでいます…');
@@ -2496,6 +2632,7 @@
   window.aplRunNow=async function(){
     const ym=document.getElementById('aplMonth').value,w=aplWhere,R=APL_RUN[w];
     if(!ym){showToast('対象年月を選んでください');return;}
+    if(aplClosed(w,ym)){aplRunMsg('この月の申込は終わっています。最後の結果を残すため、読み直しはしません。','ng');return;}
     if(w==='c'){   // 茅ヶ崎の読み直しは、申込中の月の2〜15日だけ動く(flow.py の決まり)
       const now=aplJstNow(),d=now.getUTCDate(),cur=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+2,1)).toISOString().slice(0,7);
       if(d<2||d>15){aplRunMsg('茅ヶ崎の読み直しは、申込期間の<b>2〜15日</b>だけです。今は読み取れません。','ng');return;}
