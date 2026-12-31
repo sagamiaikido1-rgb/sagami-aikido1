@@ -257,6 +257,9 @@
       #aplDays{grid-template-columns:1fr 1fr}
       #aplGoCard{max-width:480px}
     }
+    .sp-now{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .sp-now div{flex:1;min-width:88px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--text2)}
+    .sp-now b{display:block;font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
     /* 申込結果の記録(2026-12-31 追加) */
     .apr-t{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px;font-variant-numeric:tabular-nums}
     .apr-t th,.apr-t td{border-bottom:1px solid var(--border);padding:8px 5px;text-align:left;vertical-align:top}
@@ -346,7 +349,7 @@
       <a class="back-link" href="index.html">← サイトへ戻る</a>
     </div>
     <div class="header-right">
-      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-31</span>
+      <span id="adminVersion" class="admin-version" title="この管理画面の版。更新したら日付が新しくなります">版 2026-12-31c</span>
       <button id="logoutBtn" onclick="doLogout()">ログアウト</button>
     </div>
   </header>
@@ -896,6 +899,9 @@
           <tr><td style="padding:7px 8px;border-bottom:1px solid #eee;font-weight:bold;">上限</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">1団体 月4回</td><td style="padding:7px 8px;border-bottom:1px solid #eee;">1団体 月5件・同じ枠は2件まで</td></tr>
         </table>
         <div style="font-size:13px;background:#f8f8f8;border-radius:6px;padding:10px 14px;line-height:1.9;">
+          ・<b>日ごとの件数は［−］［＋］で変えられます</b>（2026年12月31日 追加）。寒川は1つの土曜に1〜4件、平塚は1/2面だけ（全面は毎週1件で固定。他団体が入っても増やさず、自動で足すのも1/2面だけ。合わせて4件まで）。申込済みの分は減らせません<br>
+          ・申込が始まる前に確定した分は、始まるまで何度でも直せます<br>
+          ・件数を減らしても、他団体が入った日は最後の日の夜に自動で足します。足したくない日は×にしてください<br>
           ・×の日には足しません（入っている申込も取り消しません）<br>
           ・寒川は代表の確定がない月は申し込みません（2月分は代表のメールでの了承を確定のかわりにしています）
         </div>
@@ -2140,93 +2146,133 @@
     }
     const dec={};
     st.days.forEach(d=>{const v=saved&&saved.days&&saved.days[d];dec[d]=v?v.ok!==false:true;});
-    skw={ym,st,doc:saved,names,dec};
+    skw={ym,st,doc:saved,names,dec,n:{}};
+    st.days.forEach(d=>{skw.n[d]=skwPref(d).length;});
     skwRender();
   };
 
-  function skwIds(d){
-    const st=skw.st,set=new Set([...(st.plan[d]||[]),...(st.current[d]||[]),...((st.add&&st.add[d])||[])]);
-    return [...set].map(Number);
+  // ── 寒川・平塚の件数の−＋（2026-12-31 追加）──
+  // 申込が始まる日時。それより前に確定した分は、始まるまで何度でも直せる
+  function plcOpenAt(w,ym){const d=new Date(aplDeadline(ym,1,w==='s'?5:6));if(w==='h')while(htkClosedDay(d))d.setUTCDate(d.getUTCDate()+1);return d;}
+  function plcBusy(w,ym,sd){return !!sd&&(sd.status==='登録中'||(sd.status==='承認済み'&&aplJstNow()>=plcOpenAt(w,ym)));}
+  function plcStep(on,lbl,num,minus,plus,f,aria){   // on=false のときは件数だけを見せる
+    return `<div class="sp-add"><span class="lbl">${lbl}</span>`+(on?`<button ${minus?'':'disabled'} onclick="${f(-1)}" aria-label="${aria}を1件減らす">−</button>`:'')
+      +`<span class="num">${num}</span>`+(on?`<button ${plus?'':'disabled'} onclick="${f(1)}" aria-label="${aria}を1件増やす">＋</button>`:'')+'</div>';}
+  function plcNow(now,plan,rest){return `<div class="sp-now"><div>いま申込済み<b>${now}件</b></div><div>この画面の件数<b>${plan}件</b></div><div>残りの回数<b>${rest}回</b></div></div>`;}
+  const plcRange=a=>{const x=Math.max(...a),n=Math.min(...a);return x===n?x+'件':n+'〜'+x+'件';};
+
+  const SKW_MAX=4;   // 1つの土曜の上限
+  // 他団体に合わせた「足す予定」を件数に入れるか。前に確定したときから他団体が増えていなければ、確定した件数のまま
+  function skwAdd(d){const a=((skw.st.add&&skw.st.add[d])||[]).map(Number),v=skw.doc&&skw.doc.days&&skw.doc.days[d];
+    return a.length&&!(v&&v.others!=null&&v.others>=((skw.st.others||{})[d]||0))?a:[];}
+  function skwSaved(d){   // 確定した内容（なければ案）＋今の申込
+    const st=skw.st,v=skw.doc&&skw.doc.days&&skw.doc.days[d];
+    return [...new Set([...(st.current[d]||[]),...(v&&v.ok!==false&&(v.ids||[]).length?v.ids:st.plan[d]||[])].map(Number))];
   }
+  function skwPref(d){return [...new Set([...skwSaved(d),...skwAdd(d)])];}
+  function skwAlloc(){   // → {日付: [ID]}。今の申込 → 確定・案の団体 → 使った回数の少ない団体の順（1団体 月4回・同じ日は1件）
+    const st=skw.st,lim=st.limit||4,u={},out={};st.ids.forEach(i=>{u[i]=(st.used||{})[i]||0;});
+    const days=st.days.filter(d=>skw.dec[d]);
+    days.forEach(d=>{const cur=(st.current[d]||[]).map(Number);out[d]=[...cur];
+      skwPref(d).forEach(i=>{if(out[d].length<skw.n[d]&&!out[d].includes(i)&&(u[i]||0)<lim){out[d].push(i);u[i]=(u[i]||0)+1;}});});
+    days.forEach(d=>{while(out[d].length<skw.n[d]){
+      const c=st.ids.map(Number).filter(i=>!out[d].includes(i)&&u[i]<lim).sort((a,b)=>u[a]-u[b]||a-b)[0];
+      if(c==null)break;out[d].push(c);u[c]++;}});
+    skw.left=st.ids.reduce((a,i)=>a+Math.max(lim-u[i],0),0);
+    return out;
+  }
+  function skwEdit(){return !skwLocked()&&!plcBusy('s',skw.ym,skw.doc);}
+  const skwMin=d=>Math.max((skw.st.current[d]||[]).length,1);
+  window.skwStep=function(d,k){
+    if(!skw||!skwEdit())return;const old=skw.n[d],n=old+k;if(n<skwMin(d)||n>SKW_MAX)return;
+    const ok=skw.dec[d];skw.n[d]=n;skw.dec[d]=true;const al=skwAlloc();
+    if(k>0&&Object.keys(al).some(x=>al[x].length<skw.n[x])){skw.n[d]=old;skw.dec[d]=ok;showToast('足せる団体が残っていません（1団体 月4回まで）');}
+    skwRender();
+  };
+  window.skwStepAll=function(k){
+    if(!skw||!skwEdit())return;const ds=skw.st.days.filter(d=>skw.dec[d]),old={...skw.n};if(!ds.length)return;
+    const v=k>0?Math.min(...ds.map(d=>skw.n[d]))+1:Math.max(...ds.map(d=>skw.n[d]))-1;
+    ds.forEach(d=>{skw.n[d]=k>0?Math.min(SKW_MAX,Math.max(skw.n[d],v)):Math.max(skwMin(d),Math.min(skw.n[d],v));});
+    const al=skwAlloc();if(ds.some(d=>al[d].length<skw.n[d])){skw.n=old;showToast('足せる団体が残っていません（1団体 月4回まで）');}
+    skwRender();
+  };
 
   function skwRender(){
     const st=skw.st,[y,m]=skw.ym.split('-').map(Number);
     const sm=new Date(Date.UTC(y,m-3,1)).getUTCMonth()+1;
     const nNow=Object.values(st.current).reduce((a,v)=>a+v.length,0);
-    const nRest=Object.values(st.rest||{}).reduce((a,v)=>a+v,0);
+    const al=skwAlloc(),ed=skwEdit(),pre=aplJstNow()<plcOpenAt('s',skw.ym),on=st.days.filter(d=>skw.dec[d]),nPlan=on.reduce((a,d)=>a+al[d].length,0);
     document.getElementById('skwHead').innerHTML=
       `<div class="sp-title">${m}月分 寒川 抽選申込</div>`
-      +`<div class="sp-sub">締切 ${sm}/14 23:59・申込済み${nNow}件・予備${nRest}件（1団体 月4回まで）</div>`
+      +`<div class="sp-sub">締切 ${sm}/14 23:59（1団体 月4回・1つの土曜は4件まで）</div>`+plcNow(nNow,nPlan,skw.left)
       +`<div class="sp-sub">件数は ${escH(st.at)} 時点です（期間中は毎日20:35ごろ、14日は9時・15時にも読み直します）</div>`
-      +(skwLocked()?'':`<div class="sp-note" style="background:#eef5fd;border-left:4px solid #378ADD;padding:8px 12px;border-radius:6px;margin-top:6px;font-size:15px;line-height:1.7">他団体の申込が入った日には、4件まで「足す予定」が出ます。<b>${sm}月14日18時までに</b>、足す日は○、足さない日は×を付けて「確定する」を押してください。決めなかった分は、14日23時に自動で足します。1つの土曜は4件までです。</div>`)
-      +(skwLocked()?'<div class="sp-warn">14日18時を過ぎたため、ここからは自動で足します（23:00・23:30・23:45）。確定はできません。</div>':'');
+      +(skwLocked()?'':`<div class="sp-note" style="background:#eef5fd;border-left:4px solid #378ADD;padding:8px 12px;border-radius:6px;margin-top:6px;font-size:15px;line-height:1.7">日ごとに件数を［−］［＋］で変えて「確定する」を押してください（<b>${sm}月14日18時まで</b>）。稽古が要らない日は×です。<br>他団体が入っている日は、14日23時から自動で4件まで足します。足したくない日は×にしてください。</div>`)
+      +(skwLocked()?'<div class="sp-warn">14日18時を過ぎたため、ここからは自動で足します（23:00・23:30・23:45）。確定はできません。</div>':'')
+      +(ed&&on.length?plcStep(true,'全日の申込数',plcRange(on.map(d=>skw.n[d])),on.some(d=>skw.n[d]>skwMin(d)),on.some(d=>skw.n[d]<SKW_MAX),k=>`skwStepAll(${k})`,'全日の申込数'):'');
     let h='';
     st.days.forEach(d=>{
-      const ok=skw.dec[d],cur=st.current[d]||[],oth=(st.others||{})[d]||0,add=(st.add&&st.add[d])||[];
-      const ours=cur.length,pct=ours+oth?Math.round(ours/(ours+oth)*100):100;
-      const line1=ours?`連盟${ours}・他団体${oth} → 見込み${pct}%`:(oth?`まだ申し込んでいません・他団体${oth}`:'まだ申し込んでいません');
-      // 4件まで増やしたときの見込み(2026-12-14)
-      const more=[];for(let n=Math.max(ours,1)+(ours?1:0);n<=4;n++)more.push(`${n}件で${Math.round(n/(n+oth)*100)}%`);
-      const line2=more.length?`<div class="sp-line" style="font-size:14px;color:var(--text2)">増やすと：${more.join('・')}（1つの土曜は4件まで）</div>`:'';
-      const plan=[...new Set([...(st.plan[d]||[]),...cur])];
-      const ids=(plan.length?plan.map(i=>skwWho(i)+(cur.includes(i)?'（済）':'')).join('・'):'なし')
-        +(add.length?`<br><b>足す予定：${add.map(skwWho).join('・')}</b>（○で確定すると申し込み、${ours+add.length}件・見込み${Math.round((ours+add.length)/(ours+add.length+oth)*100)}%になります。×なら足しません）`:'');
-      h+=`<div class="sp-day ${add.length?'low':''} ${ok?'':'no'}">
+      const ok=skw.dec[d],cur=st.current[d]||[],oth=(st.others||{})[d]||0,add=skwAdd(d);
+      const ours=cur.length,ids=ok?al[d]:cur.map(Number),n=ids.length,more=n-ours,pc=n+oth?Math.round(n/(n+oth)*100):0;
+      h+=`<div class="sp-day ${ok&&add.length?'low':''} ${ok?'':'no'}">
         <div class="sp-top"><div class="sp-name">${skwDay(d)}</div></div>
-        <div class="sp-line">${line1}</div>${line2}
-        <div class="sp-bottom"><div class="sp-ids">${ids}</div>
+        <div class="sp-line">いま申込済み <b>${ours}件</b>・他団体 ${oth}件</div>
+        ${ok?plcStep(ed,'申込数',n+'件',n>skwMin(d),n<SKW_MAX,k=>`skwStep('${d}',${k})`,skwDay(d)+'の申込数').replace(/<\/div>$/,`<span class="pct ${pc>=80?'ok':'ng'}">見込み${pc}%</span></div>`):''}
+        ${ok&&add.length?`<div class="sp-hint"><b>他団体が入ったため、${skwSaved(d).length}件→${skwPref(d).length}件を提案しています。</b></div>`:''}
+        ${ok&&more>0?`<div class="sp-hint">確定すると、あと${more}件を申し込みます。</div>`:ok&&ours&&ed&&n===ours?'<div class="sp-hint">申込済みの分は、ここでは減らせません（取消はしない決まり）。</div>':''}
+        <div class="sp-bottom"><div class="sp-ids">${ids.length?ids.map(i=>skwWho(i)+(cur.map(Number).includes(i)?'（済）':'')).join('・'):'なし'}</div>
           <div class="sp-ox"><button class="${ok?'on-o':''}" onclick="skwOx('${d}',true)">○</button><button class="${ok?'':'on-x'}" onclick="skwOx('${d}',false)">×</button></div></div>
       </div>`;
     });
     document.getElementById('skwDays').innerHTML=h;
     document.getElementById('skwGoCard').style.display='block';
     // 確定のあとは、○×か「足す予定」が変わったときだけ押せる（別の端末で開いても同じ。2026-12-02）
-    const btn=document.getElementById('skwGo'),sd=skw.doc,busy=sd&&(sd.status==='承認済み'||sd.status==='登録中');
+    const btn=document.getElementById('skwGo'),sd=skw.doc,busy=plcBusy('s',skw.ym,sd);
     const done=sd&&sd.days&&!busy,changed=skwChanged(),dis=skwLocked()||busy||(done&&!changed);
     btn.disabled=dis;btn.style.opacity=dis?.5:1;
     btn.textContent=busy?'申し込み中です':(done?(changed?'変更を確定する':'確定済みです'):'確定する');
     document.getElementById('skwGoNote').textContent=skwLocked()?'':busy?'確定を受け付けました。申し込みが終わるまでお待ちください。'
-      :(done&&!changed)?'この月は確定済みです。○×を変えたときや、他団体の申込に合わせて「足す予定」が出たときだけ、もう一度確定できます。'
-      :'○の土曜は、予定の団体で申し込みます（確定から30分ほど。1日5時より前に確定したときは1日5時すぎ）。確定するまでは申し込みません。×の土曜には予備を足しません（入っている申込は取り消しません）。';
-    document.getElementById('skwStatus').innerHTML=skwStatusText(skw.doc);
+      :(done&&!changed)?'この月は確定済みです。件数や○×を変えたとき、他団体に合わせた提案が出たときに、もう一度確定できます。'
+      :'○の土曜は、上の件数で申し込みます（確定から30分ほど。1日5時より前に確定したときは1日5時すぎ）。確定するまでは申し込みません。×の土曜には予備を足しません（入っている申込は取り消しません）。';
+    document.getElementById('skwStatus').innerHTML=skwStatusText(skw.doc,pre?`${sm}月1日の朝5時すぎに申し込みます。それまでは何度でも直せます`:'');
   }
-  function skwStatusText(d){
+  function skwStatusText(d,pre){
     if(!d||!d.status)return '';
+    if(pre&&d.status==='承認済み')return `<div class="apl-status"><b>✅ 確定を保存しました。${pre}</b></div>`;
     const st={'承認済み':'⏳ 確定を受け付けました。30分ほどで反映します（足す分があれば申し込みます）','登録中':'⏳ いま申し込んでいます…','登録済み':(d.result&&((d.result.add===0&&d.result.cancel===0)||(d.result.lines||[]).join('')==='足りない分はありませんでした'))?'✅ 確定を受け付けました（足す分はなかったので、申込は変えていません）':'✅ 申し込みが終わりました',
               '一部失敗':'⚠ 一部の申し込みに失敗しました','確認のみ':'📝 試験の設定のため、まだ申し込んでいません'}[d.status]||d.status;
     let t=`<b>${escH(st)}</b>`;
     if(d.result&&d.result.lines)t+=`<br><span style="font-size:13px;">${escH(d.result.checked_at||'')} の結果</span><br>`+d.result.lines.map(escH).join('<br>');
     return `<div class="apl-status">${t}</div>`;
   }
-  function skwChanged(){
-    const sd=skw.doc;if(!sd||!sd.days)return true;
+  function skwChanged(){   // 確定した内容（＋そのあと入った申込）と、今の画面の件数・団体が違うか
+    const sd=skw.doc;if(!sd||!sd.days)return true;const al=skwAlloc();
     return skw.st.days.some(d=>{
       const v=sd.days[d]||{ok:true,ids:[]},ok=skw.dec[d];
       if((v.ok!==false)!==ok)return true;
       if(!ok)return false;
-      const had=new Set((v.ids||[]).map(Number));
-      return skwIds(d).some(i=>!had.has(i));
+      const had=new Set([...(v.ids||[]),...(skw.st.current[d]||[])].map(Number));
+      return had.size!==al[d].length||al[d].some(i=>!had.has(i));
     });
   }
   window.skwOx=function(d,ok){if(!skw)return;skw.dec[d]=ok;skwRender();};
   window.skwSubmit=async function(){
     if(!skw||skwLocked())return;
     const sd=skw.doc;
-    if(sd&&(sd.status==='承認済み'||sd.status==='登録中')){showToast('申し込み中です。終わるまでお待ちください');return;}
+    if(plcBusy('s',skw.ym,sd)){showToast('申し込み中です。終わるまでお待ちください');return;}
     if(sd&&sd.days&&!skwChanged()){showToast('この月は確定済みです（変更はありません）');return;}
-    const days={};let nOk=0,nNo=0;
-    skw.st.days.forEach(d=>{const ok=skw.dec[d];days[d]={ok,ids:ok?skwIds(d):[]};ok?nOk++:nNo++;});
-    if(!confirm(`寒川：${sd&&sd.days?'確定の内容を変えて、':''}○ ${nOk}日を申し込みます（× ${nNo}日）。\nよろしいですか？`))return;
+    const days={},al=skwAlloc();let nOk=0,nNo=0,nAll=0;
+    skw.st.days.forEach(d=>{const ok=skw.dec[d];days[d]={ok,ids:ok?al[d]:[],others:(skw.st.others||{})[d]||0};if(ok){nOk++;nAll+=al[d].length;}else nNo++;});
+    if(!confirm(`寒川：${sd&&sd.days?'確定の内容を変えて、':''}○ ${nOk}日・合計${nAll}件にします（× ${nNo}日）。\nよろしいですか？`))return;
     const btn=document.getElementById('skwGo');btn.disabled=true;btn.textContent='保存中...';
     try{
       await setDoc(doc(db,'lottery_requests','samukawa_'+skw.ym),{
         ym:skw.ym,place:'samukawa',stage:'days',days,status:'承認済み',revision:((skw.doc&&skw.doc.revision)||0)+1,
         approved_by:(auth.currentUser&&auth.currentUser.email)||'',approved_at:serverTimestamp()
       },{mergeFields:['ym','place','stage','days','status','revision','approved_by','approved_at']});
-      showToast('✅ 受け付けました。30分ほどで反映します（足す分があれば申し込みます）');
+      showToast(aplJstNow()<plcOpenAt('s',skw.ym)?'✅ 確定を保存しました。申込が始まったら申し込みます':'✅ 受け付けました。30分ほどで反映します（足す分があれば申し込みます）');
       await skwLoad();
     }catch(e){console.error(e);showToast('⚠ 保存できませんでした：'+(e.code||e.message));}
-    btn.textContent='確定する';
+    if(skw)skwRender();
   };
 
   // ── 抽選申込（平塚・総合体育館 第1武道場・日曜）2026-12-02 追加 ──
@@ -2240,12 +2286,53 @@
   function htkWho(k){const [i,f]=k.split('@'),n=htk.names[i];return (n?escH(n):'ID'+i)+(f==='full'?'（全面）':'');}
   function htkLocked(){if(!htk||!htk.st.last_day)return false;return aplJstNow()>=new Date(htk.st.last_day+'T18:00:00Z');}   // 代表が決めるのは最後の日の18時まで（2026-12-07）   // aplJstNow は日本時間の時刻を UTC の欄に入れた日付
   function htkCount(a){const c={};(a||[]).forEach(k=>c[k]=(c[k]||0)+1);return c;}
-  function htkItems(d){
-    // 予定と今の申込の、キーごとの多いほう ＋ 足す予定
-    const st=htk.st,p=htkCount(st.plan[d]),c=htkCount(st.current[d]),out=[];
-    new Set([...Object.keys(p),...Object.keys(c)]).forEach(k=>{for(let n=0;n<Math.max(p[k]||0,c[k]||0);n++)out.push(k);});
-    return out.concat((st.add&&st.add[d])||[]);
+  // 全面（相模合気道連盟）は毎週1件で固定（他団体が入っても足さない。2026-12-31 決定）。1/2面の件数だけを−＋で変える（2026-12-31 追加）
+  const HTK_MAX=4,htkFull=k=>k.endsWith('@full');
+  const htkHalf=a=>a.filter(k=>!htkFull(k));
+  function htkMerge(a,b){const c=htkCount(a),out=[...a],n={};(b||[]).forEach(k=>{n[k]=(n[k]||0)+1;if(n[k]>(c[k]||0))out.push(k);});return out;}   // キーごとの多いほう。a が先
+  function htkAdd(d){const a=htkHalf((htk.st.add&&htk.st.add[d])||[]),v=htk.doc&&htk.doc.days&&htk.doc.days[d];
+    return a.length&&!(v&&v.others!=null&&v.others>=((htk.st.others||{})[d]||0))?a:[];}
+  function htkSaved(d){const v=htk.doc&&htk.doc.days&&htk.doc.days[d];return htkMerge(htk.st.current[d]||[],v&&v.ok!==false&&(v.items||[]).length?v.items:htk.st.plan[d]||[]);}
+  function htkPref(d){return htkSaved(d).concat(htkAdd(d));}
+  const htkHMin=d=>htkHalf(htk.st.current[d]||[]).length,htkHMax=d=>HTK_MAX-htkPref(d).filter(htkFull).length;
+  function htkAlloc(){   // → {日付: [キー]}。全面 → 今の1/2面 → 確定・案の団体 → 残りの多い団体の順（1団体 月5件・同じ枠2件まで）
+    const st=htk.st,lim=st.limit||5,u={},out={},ds=st.days.filter(d=>htk.dec[d]),gid=k=>+k.split('@')[0];
+    st.ids.forEach(i=>{u[i]=(st.used||{})[i]||0;});
+    const put=(d,k)=>{const cc=htkCount(st.current[d])[k]||0,have=htkCount(out[d])[k]||0;
+      if(have>=cc){if((u[gid(k)]||0)>=lim||have>=2)return false;u[gid(k)]=(u[gid(k)]||0)+1;}out[d].push(k);return true;};
+    ds.forEach(d=>{out[d]=[];htkPref(d).filter(htkFull).forEach(k=>put(d,k));});
+    const nh=d=>htkHalf(out[d]).length;
+    ds.forEach(d=>htkHalf(htkPref(d)).forEach(k=>{if(nh(d)<htk.n[d])put(d,k);}));
+    const g=st.ids.filter(i=>!(st.zenmen||[]).includes(i));
+    ds.forEach(d=>{while(nh(d)<htk.n[d]){const c=htkCount(out[d]),x=g.filter(i=>u[i]<lim&&(c[i+'@half']||0)<2).sort((a,b)=>(c[a+'@half']||0)-(c[b+'@half']||0)||u[a]-u[b]||a-b)[0];
+      if(x==null||!put(d,x+'@half'))break;}});
+    htk.left=st.ids.reduce((a,i)=>a+Math.max(lim-u[i],0),0);
+    return out;
   }
+  // 見込み（hiratsuka_flow.py の win_chance と同じ計算）
+  function htkWin(oh,of,th,tf){
+    const memo={};
+    const go=(a,b,c,e,free)=>{const n=a+b+c+e;if(!free||!n)return 0;const k=[a,b,c,e,free].join();if(k in memo)return memo[k];
+      let p=0;if(a)p+=a/n;if(b)p+=b/n*(free===2?1:go(a,b-1,c,e,free));if(c)p+=c/n*go(a,b,c-1,e,free-1);if(e)p+=e/n*(free===2?0:go(a,b,c,e-1,free));
+      return memo[k]=p;};
+    return oh+of?go(oh,of,th,tf,2):0;
+  }
+  function htkPct(d,a){const o=(htk.st.others_split||{})[d]||{},h=htkHalf(a).length;return Math.round(htkWin(h,a.length-h,o.half||0,o.full||0)*100);}
+  function htkEdit(){return !htkLocked()&&!plcBusy('h',htk.ym,htk.doc);}
+  function htkShort(al){return Object.keys(al).some(d=>htkHalf(al[d]).length<htk.n[d]);}
+  window.htkStep=function(d,k){
+    if(!htk||!htk.st.slot[d]||!htkEdit())return;const old=htk.n[d],n=old+k,ok=htk.dec[d];if(n<htkHMin(d)||n>htkHMax(d))return;
+    htk.n[d]=n;htk.dec[d]=true;
+    if(k>0&&htkShort(htkAlloc())){htk.n[d]=old;htk.dec[d]=ok;showToast('足せる団体が残っていません（1団体 月5件まで）');}
+    htkRender();
+  };
+  window.htkStepAll=function(k){
+    if(!htk||!htkEdit())return;const ds=htk.st.days.filter(d=>htk.dec[d]),old={...htk.n};if(!ds.length)return;
+    const v=k>0?Math.min(...ds.map(d=>htk.n[d]))+1:Math.max(...ds.map(d=>htk.n[d]))-1;
+    ds.forEach(d=>{htk.n[d]=k>0?Math.min(htkHMax(d),Math.max(htk.n[d],v)):Math.max(htkHMin(d),Math.min(htk.n[d],v));});
+    if(k>0&&htkShort(htkAlloc())){htk.n=old;showToast('足せる団体が残っていません（1団体 月5件まで）');}
+    htkRender();
+  };
 
   window.htkLoad=async function(){
     const ym=document.getElementById('aplMonth').value;if(!ym)return;
@@ -2260,94 +2347,98 @@
       document.getElementById('htkHead').innerHTML='<p class="sp-note">この月の平塚の申込案はまだありません。申込期間の前の月の25日に自動で作られます。</p>';
       htk=null;return;
     }
-    // 申込期間の前（と、始まってすぐ予約サイトを読めるまで）は、時間がまだ分からない。いつもの決まりで作った仮の案だけを見せる
-    if(!st.days.some(d=>st.slot[d])&&aplJstNow()<aplDeadline(ym,6,0)){htk=null;htkPreview(ym,st,names);return;}
+    // 申込期間の前（と、始まってすぐ予約サイトを読めるまで）は、使える時間がまだ分からない。昼に使えるとして、いつもの決まりで仮の案を作る
+    if(!st.days.some(d=>st.slot[d])&&aplJstNow()<aplDeadline(ym,6,0)){st.preview=true;st.days.forEach(d=>{st.slot[d]='15:00';});st.plan=htkPrePlan(ym,st);}
     const dec={};
     st.days.forEach(d=>{const v=saved&&saved.days&&saved.days[d];dec[d]=st.slot[d]?(v?v.ok!==false:true):false;});
-    htk={ym,st,doc:saved,names,dec};
+    htk={ym,st,doc:saved,names,dec,n:{}};
+    st.days.forEach(d=>{htk.n[d]=htkHalf(htkPref(d)).length;});
     htkRender();
   };
 
-  function htkPreview(ym,st,names){   // 団体の順番は hiratsuka_flow.py の base_plan と同じ（全部の日曜が昼に使えるとしたとき）
-    const [y,m]=ym.split('-').map(Number),sm=new Date(Date.UTC(y,m-3,1)).getUTCMonth()+1,zen=st.zenmen||[],half=st.ids.filter(i=>!zen.includes(i));
+  function htkPrePlan(ym,st){   // 団体の順番は hiratsuka_flow.py の base_plan と同じ（全部の日曜が使えるとしたとき）
+    const zen=st.zenmen||[],half=st.ids.filter(i=>!zen.includes(i)),out={};
     const suns=q=>{const [a,b]=q.split('-').map(Number);let n=0;for(let d=new Date(Date.UTC(a,b-1,1));d.getUTCMonth()===b-1;d.setUTCDate(d.getUTCDate()+1))if(d.getUTCDay()===0)n++;return n;};
     let k=0;for(let q='2027-02';q<ym;q=ymAdd(q,1))k+=q==='2027-02'?3:suns(q);
-    const who=i=>names[String(i)]?escH(names[String(i)]):'ID'+i;
-    document.getElementById('htkHead').innerHTML=`<div class="sp-title">${m}月分 平塚 抽選申込</div>`
-      +`<div class="sp-warn">予約サイトをまだ読めない時期のため、<b>いつもの決まりで作った仮の案</b>です。${sm}月に入って予約サイトを読むと、使える時間と団体が決まり、○×を付けて確定できるようになります${sm===1?'（年末年始は1月3日まで予約サイトが休みです）':''}。</div>`;
-    document.getElementById('htkDays').innerHTML=st.days.map((d,n)=>`<div class="sp-day"><div class="sp-top"><div class="sp-name">${htkDay(d)}</div></div><div class="sp-line">昼（15〜17時）・${zen.length+(half.length?1:0)}件の予定</div><div class="sp-ids">${[...zen.map(i=>who(i)+'（全面）'),...(half.length?[who(half[(k+n)%half.length])]:[])].join('・')}</div></div>`).join('');
+    st.days.forEach((d,n)=>{out[d]=[...zen.map(i=>i+'@full'),...(half.length?[half[(k+n)%half.length]+'@half']:[])];});
+    return out;
   }
 
   function htkRender(){
     const st=htk.st,[y,m]=htk.ym.split('-').map(Number);
     const nNow=Object.values(st.current).reduce((a,v)=>a+v.length,0);
-    const nRest=Object.values(st.rest||{}).reduce((a,v)=>a+v,0);
+    const al=htkAlloc(),ed=htkEdit(),on=st.days.filter(d=>htk.dec[d]),nPlan=on.reduce((a,d)=>a+al[d].length,0),op=plcOpenAt('h',htk.ym),opT=`${op.getUTCMonth()+1}月${op.getUTCDate()}日`;
+    const pre=aplJstNow()<op;
     document.getElementById('htkHead').innerHTML=
       `<div class="sp-title">${m}月分 平塚 抽選申込</div>`
-      +`<div class="sp-sub">最後に申し込める日 ${escH(htkDay(st.last_day).replace('（日）',''))}（予約サイトは6〜23時。第4月曜・年末年始は使えません）・申込済み${nNow}件・残り${nRest}件（1団体 月5件まで）</div>`
-      +`<div class="sp-sub">件数は ${escH(st.at)} 時点です。相模合気道連盟は毎週全面、ほかの団体は1/2面を日曜ごとに1件ずつ交代で申し込みます（まずは毎週2件）。残りの回数は、他団体が入ったときに足す分として持っておきます。足すときも1つの日曜は4件までで、他団体が入らなければ最後まで足しません。</div>`
-      +`<div class="sp-sub">見込みは、1/2面2つ（全面は2つ分）に対する申込の組み合わせから計算した目安です。${st.target||95}%を下回った日には、見込みがいちばん上がる申込を「足す予定」に出します。<b>最後の日の18時まで</b>に○×を付けて確定してください。決めなかった分は、その日の21:30・22:30に自動で足します。</div>`
-      +(htkLocked()?'<div class="sp-warn">最後の日の18時を過ぎたため、ここからは自動で足します（21:30・22:30）。確定はできません。</div>':'');
+      +`<div class="sp-sub">最後に申し込める日 ${escH(htkDay(st.last_day).replace('（日）',''))}（1団体 月5件・1つの日曜は4件まで。予約サイトは6〜23時）</div>`
+      +plcNow(nNow,nPlan,htk.left)
+      +(st.preview?`<div class="sp-warn">予約サイトを読む前の<b>仮の案</b>です（どの日曜も昼に使えるものとして出しています）。今のうちに件数と○×を確定しておけば、<b>${opT}の朝6時すぎ</b>に申し込みます。使えない日は飛ばし、昼が使えない日は夕・夜で申し込みます。</div>`
+        :`<div class="sp-sub">件数は ${escH(st.at)} 時点です（毎日20:40ごろに読み直します）</div>`)
+      +(htkLocked()?'<div class="sp-warn">最後の日の18時を過ぎたため、ここからは自動で足します（21:30・22:30）。確定はできません。</div>'
+        :`<div class="sp-note" style="background:#eef5fd;border-left:4px solid #378ADD;padding:8px 12px;border-radius:6px;margin-top:6px;font-size:15px;line-height:1.7"><b>全面は毎週1件で固定</b>です（相模合気道連盟）。<b>1/2面の件数</b>を［−］［＋］で変えて「確定する」を押してください（最後の日の18時まで）。<br>他団体が入って見込みが${st.target||95}%を下回った日は、最後の日の21:30・22:30に自動で<b>1/2面だけ</b>を足します（全面と合わせて4件まで）。足したくない日は×にしてください。</div>`)
+      +(ed&&on.length?plcStep(true,'全日の1/2面',plcRange(on.map(d=>htk.n[d])),on.some(d=>htk.n[d]>htkHMin(d)),on.some(d=>htk.n[d]<htkHMax(d)),k=>`htkStepAll(${k})`,'全日の1/2面の申込数'):'');
     let h='';
     st.days.forEach(d=>{
       const s=st.slot[d];
       if(!s){h+=`<div class="sp-day no"><div class="sp-top"><div class="sp-name">${htkDay(d)}</div></div><div class="sp-line">施設が使えない日です（×・休館）</div></div>`;return;}
-      const ok=htk.dec[d],cur=st.current[d]||[],oth=(st.others||{})[d]||0,add=(st.add&&st.add[d])||[];
-      const items=htkItems(d).slice(0,htkItems(d).length-add.length),cc=htkCount(cur),seen={};
-      const sp=(st.others_split||{})[d]||{},ch=(st.chance||{})[d],ch2=(st.chance_after||{})[d];
-      const othTxt=oth?`他団体${oth}${sp.full?`（うち全面${sp.full}）`:''}`:'他団体0';
-      const line1=(cur.length?`連盟側${cur.length}・${othTxt}`:`まだ申し込んでいません・${othTxt}`)
-        +(ch!=null?` → 見込み${ch}%`:'')+`　${htkSlot[s]}`;
-      const ids=(items.length?items.map(k=>{seen[k]=(seen[k]||0)+1;return htkWho(k)+(seen[k]<=(cc[k]||0)?'（済）':'');}).join('・'):'なし')
-        +(add.length?`<br>足す予定（${add.map(htkWho).join('・')}）${ch2!=null?` → 見込み${ch2}%`:''}`:'');
-      h+=`<div class="sp-day ${add.length?'low':''} ${ok?'':'no'}">
-        <div class="sp-top"><div class="sp-name">${htkDay(d)}</div></div>
-        <div class="sp-line">${line1}</div>
-        <div class="sp-bottom"><div class="sp-ids">${ids}</div>
+      const ok=htk.dec[d],cur=st.current[d]||[],oth=(st.others||{})[d]||0,add=htkAdd(d);
+      const items=ok?al[d]:cur,cc=htkCount(cur),seen={},nf=items.filter(htkFull).length,nh=items.length-nf,cf=cur.filter(htkFull).length;
+      const sp=(st.others_split||{})[d]||{},more=items.length-cur.length,pc=htkPct(d,items),sv=htkSaved(d);
+      const who=items.map(k=>{seen[k]=(seen[k]||0)+1;return htkWho(k)+(seen[k]<=(cc[k]||0)?'（済）':'');}).join('・')||'なし';
+      h+=`<div class="sp-day ${ok&&add.length?'low':''} ${ok?'':'no'}">
+        <div class="sp-top"><div class="sp-name">${htkDay(d)}<span class="sp-tag">${htkSlot[s]}${st.preview?'の予定':''}</span></div></div>
+        <div class="sp-line">いま申込済み <b>${cur.length}件</b>（全面${cf}・1/2面${cur.length-cf}）・他団体 ${oth}件${sp.full?`（うち全面${sp.full}）`:''}</div>
+        ${ok?`<div class="sp-add"><span class="lbl">全面</span><span class="num">${nf}件</span><span class="sp-hint">${nf>1?'申込済みの分':'固定（他団体が入っても1件）'}</span></div>`
+          +plcStep(ed,'1/2面',nh+'件',nh>htkHMin(d),nh<htkHMax(d),k=>`htkStep('${d}',${k})`,htkDay(d)+'の1/2面の申込数')
+          +`<div class="sp-add" style="margin-top:2px"><span class="lbl">合計 ${items.length}件</span><span class="pct ${pc>=(st.target||95)?'ok':'ng'}">見込み${pc}%</span></div>`:''}
+        ${ok&&add.length?`<div class="sp-hint"><b>他団体が入ったため、合計${sv.length}件→${sv.length+add.length}件を提案しています。</b></div>`:''}
+        ${ok&&more>0?`<div class="sp-hint">確定すると、あと${more}件を申し込みます。</div>`:ok&&cur.length&&ed?'<div class="sp-hint">申込済みの分は、ここでは減らせません（取消はしない決まり）。</div>':''}
+        <div class="sp-bottom"><div class="sp-ids">${who}</div>
           <div class="sp-ox"><button class="${ok?'on-o':''}" onclick="htkOx('${d}',true)">○</button><button class="${ok?'':'on-x'}" onclick="htkOx('${d}',false)">×</button></div></div>
       </div>`;
     });
     document.getElementById('htkDays').innerHTML=h;
     document.getElementById('htkGoCard').style.display='block';
-    const btn=document.getElementById('htkGo'),sd=htk.doc,busy=sd&&(sd.status==='承認済み'||sd.status==='登録中');
+    const btn=document.getElementById('htkGo'),sd=htk.doc,busy=plcBusy('h',htk.ym,sd);
     const done=sd&&sd.days&&!busy,changed=htkChanged(),dis=htkLocked()||busy||(done&&!changed);
     btn.disabled=dis;btn.style.opacity=dis?.5:1;
     btn.textContent=busy?'申し込み中です':(done?(changed?'変更を確定する':'確定済みです'):'確定する');
     document.getElementById('htkGoNote').textContent=htkLocked()?'':busy?'確定を受け付けました。申し込みが終わるまでお待ちください。'
-      :(done&&!changed)?'この月は確定済みです。○×を変えたときや、他団体の申込に合わせて「足す予定」が出たときだけ、もう一度確定できます。'
-      :'○の日曜は、予定の団体で申し込みます（確定から1時間ほど。予約サイトが使えるのは6〜23時）。確定するまでは申し込みません。×の日曜には申し込みません（入っている申込は取り消しません）。';
-    document.getElementById('htkStatus').innerHTML=skwStatusText(htk.doc).replace('30分ほどで','1時間ほどで');
+      :(done&&!changed)?'この月は確定済みです。件数や○×を変えたとき、他団体に合わせた提案が出たときに、もう一度確定できます。'
+      :pre?`○の日曜は、上の件数で${opT}の朝6時すぎに申し込みます。それまでは何度でも直せます。`
+      :'○の日曜は、上の件数で申し込みます（確定から1時間ほど。予約サイトが使えるのは6〜23時）。確定するまでは申し込みません。×の日曜には申し込みません（入っている申込は取り消しません）。';
+    document.getElementById('htkStatus').innerHTML=skwStatusText(htk.doc,pre?`${opT}の朝6時すぎに申し込みます。それまでは何度でも直せます`:'').replace('30分ほどで','1時間ほどで');
   }
   function htkChanged(){
-    const sd=htk.doc;if(!sd||!sd.days)return true;
+    const sd=htk.doc;if(!sd||!sd.days)return true;const al=htkAlloc();
     return htk.st.days.some(d=>{
       if(!htk.st.slot[d])return false;
       const v=sd.days[d]||{ok:true,items:[]},ok=htk.dec[d];
       if((v.ok!==false)!==ok)return true;
       if(!ok)return false;
-      const had=htkCount(v.items||[]),want=htkCount(htkItems(d));
-      return Object.keys(want).some(k=>want[k]>(had[k]||0));
+      return htkMerge(htk.st.current[d]||[],v.items||[]).sort().join()!==[...al[d]].sort().join();
     });
   }
   window.htkOx=function(d,ok){if(!htk||!htk.st.slot[d])return;htk.dec[d]=ok;htkRender();};
   window.htkSubmit=async function(){
     if(!htk||htkLocked())return;
     const sd=htk.doc;
-    if(sd&&(sd.status==='承認済み'||sd.status==='登録中')){showToast('申し込み中です。終わるまでお待ちください');return;}
+    if(plcBusy('h',htk.ym,sd)){showToast('申し込み中です。終わるまでお待ちください');return;}
     if(sd&&sd.days&&!htkChanged()){showToast('この月は確定済みです（変更はありません）');return;}
-    const days={};let nOk=0,nNo=0;
-    htk.st.days.forEach(d=>{if(!htk.st.slot[d])return;const ok=htk.dec[d];days[d]={ok,items:ok?htkItems(d):[]};ok?nOk++:nNo++;});
-    if(!confirm(`平塚：${sd&&sd.days?'確定の内容を変えて、':''}○ ${nOk}日を申し込みます（× ${nNo}日）。\nよろしいですか？`))return;
+    const days={},al=htkAlloc();let nOk=0,nNo=0,nAll=0;
+    htk.st.days.forEach(d=>{if(!htk.st.slot[d])return;const ok=htk.dec[d];days[d]={ok,items:ok?al[d]:[],others:(htk.st.others||{})[d]||0};if(ok){nOk++;nAll+=al[d].length;}else nNo++;});
+    if(!confirm(`平塚：${sd&&sd.days?'確定の内容を変えて、':''}○ ${nOk}日・合計${nAll}件にします（× ${nNo}日）。\nよろしいですか？`))return;
     const btn=document.getElementById('htkGo');btn.disabled=true;btn.textContent='保存中...';
     try{
       await setDoc(doc(db,'lottery_requests','hiratsuka_'+htk.ym),{
         ym:htk.ym,place:'hiratsuka',stage:'days',days,status:'承認済み',revision:((htk.doc&&htk.doc.revision)||0)+1,
         approved_by:(auth.currentUser&&auth.currentUser.email)||'',approved_at:serverTimestamp()
       },{mergeFields:['ym','place','stage','days','status','revision','approved_by','approved_at']});
-      showToast('✅ 受け付けました。1時間ほどで反映します（足す分があれば申し込みます）');
+      showToast(aplJstNow()<plcOpenAt('h',htk.ym)?'✅ 確定を保存しました。申込が始まったら申し込みます':'✅ 受け付けました。1時間ほどで反映します（足す分があれば申し込みます）');
       await htkLoad();
     }catch(e){console.error(e);showToast('⚠ 保存できませんでした：'+(e.code||e.message));}
-    btn.textContent='確定する';
+    if(htk)htkRender();
   };
 
   // ── 抽選分析（2026-11 追加） ──
@@ -2939,9 +3030,10 @@
       const lowDays=open.map(d=>[anaHChance(now[d],sp(d)),d]).filter(([p])=>p<goal-1e-9).sort((a,b)=>a[0]-b[0]);
       let picked=false;
       for(const [p0,d] of lowDays){
+        if(now[d].length>=4)continue;   // 1つの日曜は4件まで
         let best=null;
         ids.forEach(i=>{if(restMap[i]<=0)return;const k=`${i}@${zen.has(i)?'full':'half'}`;
-          if(now[d].filter(x=>x===k).length>=2)return;
+          if(now[d].filter(x=>x===k).length>=(zen.has(i)?1:2))return;
           const p1=anaHChance(now[d].concat([k]),sp(d));if(p1<=p0+1e-9)return;
           const c=[-p1,zen.has(i)?1:0,-restMap[i],i,k];
           const less=(x,y)=>{for(let j=0;j<4;j++){if(Math.abs(x[j]-y[j])>1e-12)return x[j]<y[j];}return false;};
@@ -2960,7 +3052,7 @@
     document.getElementById('anaXAdd').innerHTML=a+'</tbody>';
     document.getElementById('anaXSum').innerHTML=`<div class="ana-tiles" style="margin-top:12px"><div><b>${needAll}</b><span>目標までに足す合計</span></div><div><b>${rest}</b><span>今の残り</span></div><div><b class="${needAll>rest?'ana-bad':'ana-ok'}" style="background:none">${rest-needAll}</b><span>足した後の残り</span></div></div>`
       +(still.length?`<div class="ana-alert">残りを使っても目標に届かない日があります：${escH(still.join('、'))}。</div>`:'');
-    document.getElementById('anaXAddNote').innerHTML='足し方は、見込みの低い日から、見込みがいちばん上がる申込（1/2面の団体の2件目か、相模合気道連盟の全面の2件目。同じなら1/2面・残りの多い団体）を1件ずつ選んでいます。同じ団体の同じ枠は2件まで。実際に足すかは、抽選申込タブで代表が○×で決めます（最後の日の18時まで。そのあとは21:30・22:30に自動）。';
+    document.getElementById('anaXAddNote').innerHTML='足し方は、見込みの低い日から、見込みがいちばん上がる申込を1件ずつ選んでいます（同じなら残りの多い団体）。<b>足すのは1/2面だけで、相模合気道連盟の全面は1つの日曜に1件まで</b>です（2026年12月31日に決定）。1つの日曜は合わせて4件まで、同じ団体の1/2面は2件まで。実際に足すかは、抽選申込タブで代表が○×で決めます（最後の日の18時まで。そのあとは21:30・22:30に自動）。';
   }
 
   window.anaCsv=function(){
